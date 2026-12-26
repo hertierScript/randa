@@ -1,4 +1,4 @@
-# EMB & Tax Management System
+# EBM & Tax Management System
 
 EMB & Tax is a management application designed to simplify the handling of EMB operations and tax-related activities. It helps staff organize records, manage information, and improve daily workflows through a simple and user-friendly interface.
 
