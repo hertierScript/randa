@@ -1,6 +1,8 @@
+import { useLanguage } from '../i18n/context'
 import { useEffect, useState } from 'react'
 
 function ThemeToggle() {
+  const { t } = useLanguage()
   const [theme, setTheme] = useState(
     () => document.documentElement.dataset.theme || 'light',
   )
@@ -20,7 +22,7 @@ function ThemeToggle() {
       type="button"
       className="icon-button"
       onClick={() => setTheme(dark ? 'light' : 'dark')}
-      aria-label={dark ? 'Koresha ibara ryera' : 'Koresha ibara ryijimye'}
+      aria-label={t(dark ? 'Koresha ibara ryera' : 'Koresha ibara ryijimye')}
     >
       {dark ? '☀' : '☾'}
     </button>

@@ -1,3 +1,5 @@
+import { useLanguage } from '../i18n/context'
+import LanguageSwitch from '../components/LanguageSwitch'
 import Brand from '../components/Brand'
 import DemoForm from '../components/DemoForm'
 import Field from '../components/Field'
@@ -6,15 +8,17 @@ import ThemeToggle from '../components/ThemeToggle'
 import Logo from '../assets/logo.png'
 
 function Auth({ signup }) {
+  const { t } = useLanguage()
   const title = signup ? 'Fungura konti' : 'Injira muri Randa'
   return (
     <div className="container auth">
       <header className="auth-bar">
         <Brand />
         <div className="header-actions">
+          <LanguageSwitch />
           <ThemeToggle />
           <a className="btn" href="#top">
-            <Icon name="left" /> Subira ahabanza
+            <Icon name="left" /> {t("Subira ahabanza")}
           </a>
         </div>
       </header>
@@ -22,12 +26,12 @@ function Auth({ signup }) {
       <main className={signup ? 'card auth-card signup' : 'card auth-card'}>
         <DemoForm className="form">
           <nav className="tabs">
-            <a href="#/login" aria-current={signup ? undefined : 'page'}>Injira</a>
-            <a href="#/signup" aria-current={signup ? 'page' : undefined}>Fungura konti</a>
+            <a href="#/login" aria-current={signup ? undefined : 'page'}>{t("Injira")}</a>
+            <a href="#/signup" aria-current={signup ? 'page' : undefined}>{t("Fungura konti")}</a>
           </nav>
-          <h1>{title}</h1>
+          <h1>{t(title)}</h1>
           <p className="muted">
-            {signup ? 'Tangira' : 'Komeza'} gucunga ubucuruzi bwawe na Randa.
+            {t(signup ? 'Tangira gucunga ubucuruzi bwawe na Randa.' : 'Komeza gucunga ubucuruzi bwawe na Randa.')}
           </p>
           {signup && (
             <Field label="Amazina yawe" placeholder="Andika amazina yawe" autoComplete="name" required />
@@ -41,23 +45,23 @@ function Auth({ signup }) {
             required
           />
           <button className="btn btn-primary" type="submit">
-            {signup ? 'Fungura konti' : 'Injira'} <Icon name="right" />
+            {t(signup ? 'Fungura konti' : 'Injira')} <Icon name="right" />
           </button>
         </DemoForm>
 
         <aside className="auth-art">
           <p className="pill">Randa / EBM</p>
           <div className="disc"><img src={Logo} alt="" /></div>
-          <h2>Ubucuruzi bwawe, <span>mu biganza byawe.</span></h2>
+          <h2>{t("Ubucuruzi bwawe,")} <span>{t("mu biganza byawe.")}</span></h2>
           <p className="muted">
-            Kurikirana ibyacurujwe kandi utange fagitire za EBM ahantu hamwe.
+            {t("Kurikirana ibyacurujwe kandi utange fagitire za EBM ahantu hamwe.")}
           </p>
         </aside>
       </main>
 
       <footer className="auth-foot muted small">
         <span>© {new Date().getFullYear()} Randa</span>
-        <span>Gucunga ubucuruzi &amp; EBM</span>
+        <span>{t("Gucunga ubucuruzi & EBM")}</span>
       </footer>
     </div>
   )

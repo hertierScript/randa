@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/context'
 import DemoForm from '../components/DemoForm'
 import Field from '../components/Field'
 import Icon from '../components/Icon'
@@ -11,30 +12,29 @@ const methods = [
 ]
 
 function Contact() {
+  const { t } = useLanguage()
   return (
     <>
       <section className="section">
         <div className="container contact-grid">
           <div>
-            <p className="pill">Vugana natwe</p>
-            <h1><span>Twandikire</span></h1>
+            <p className="pill">{t("Vugana natwe")}</p>
+            <h1><span>{t("Twandikire")}</span></h1>
             <p className="lead">
-              Ufite ikibazo kuri Randa cyangwa ushaka gukorana natwe? Twoherereze
-              ubutumwa.
+              {t("Ufite ikibazo kuri Randa cyangwa ushaka gukorana natwe? Twoherereze ubutumwa.")}
             </p>
-            <h3>Ubufasha kuri Randa</h3>
+            <h3>{t("Ubufasha kuri Randa")}</h3>
             <p className="muted">
-              Tubaze ibijyanye na konti yawe, imikoreshereze ya Randa cyangwa
-              fagitire za EBM.
+              {t("Tubaze ibijyanye na konti yawe, imikoreshereze ya Randa cyangwa fagitire za EBM.")}
             </p>
-            <h3>Ubufatanye</h3>
-            <p className="muted">Tubwire uko wifuza gukorana na Randa mu bucuruzi bwawe.</p>
+            <h3>{t("Ubufatanye")}</h3>
+            <p className="muted">{t("Tubwire uko wifuza gukorana na Randa mu bucuruzi bwawe.")}</p>
           </div>
 
           <DemoForm className="card form two">
             <div className="full">
-              <h2>Twoherereze ubutumwa</h2>
-              <p className="muted small">Ahari akamenyetso ka * hagomba kuzuzwa.</p>
+              <h2>{t("Twoherereze ubutumwa")}</h2>
+              <p className="muted small">{t("Ahari akamenyetso ka * hagomba kuzuzwa.")}</p>
             </div>
             <Field label="Amazina yawe" placeholder="Andika amazina yawe" autoComplete="name" required />
             <Field label="Imeyili yawe" type="email" placeholder="izina@example.com" autoComplete="email" required />
@@ -46,7 +46,7 @@ function Contact() {
             </div>
             <div className="full">
               <button className="btn btn-primary" type="submit">
-                Ohereza ubutumwa <Icon name="arrow" />
+                {t("Ohereza ubutumwa")} <Icon name="arrow" />
               </button>
             </div>
           </DemoForm>
@@ -55,13 +55,13 @@ function Contact() {
 
       <section className="section tinted">
         <div className="container">
-          <h2>Uburyo bwo kuvugana natwe</h2>
+          <h2>{t("Uburyo bwo kuvugana natwe")}</h2>
           <ul className="methods">
             {methods.map(([icon, title, value, href]) => (
               <li className="card" key={title}>
                 <span className="badge"><Icon name={icon} /></span>
-                <h3>{title}</h3>
-                {href ? <a href={href}>{value}</a> : <p>{value}</p>}
+                <h3>{t(title)}</h3>
+                {href ? <a href={href}>{value}</a> : <p>{t(value)}</p>}
               </li>
             ))}
           </ul>

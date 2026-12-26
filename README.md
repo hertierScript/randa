@@ -1,7 +1,7 @@
 # Randa
 
 Web front end for Randa, a tool for Rwandan merchants to manage sales, stock and EBM invoices.
-The interface is in Kinyarwanda.
+The interface is in Kinyarwanda, English and French. Translations are in `src/i18n/translations.js`.
 
 ## Run
 

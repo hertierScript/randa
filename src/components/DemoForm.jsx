@@ -1,7 +1,9 @@
+import { useLanguage } from '../i18n/context'
 import { useState } from 'react'
 
 // No backend yet: say so instead of pretending the form was sent.
 function DemoForm({ className, children }) {
+  const { t } = useLanguage()
   const [sent, setSent] = useState(false)
   return (
     <form
@@ -13,7 +15,7 @@ function DemoForm({ className, children }) {
     >
       {children}
       <p className="notice" role="status">
-        {sent ? 'Iyi serivisi ntirakora. Nta makuru yoherejwe.' : ''}
+        {sent ? t('Iyi serivisi ntirakora. Nta makuru yoherejwe.') : ''}
       </p>
     </form>
   )

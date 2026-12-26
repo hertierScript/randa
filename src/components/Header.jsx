@@ -1,4 +1,6 @@
+import { useLanguage } from '../i18n/context'
 import { useState } from 'react'
+import LanguageSwitch from './LanguageSwitch'
 import Brand from './Brand'
 import Icon from './Icon'
 import ThemeToggle from './ThemeToggle'
@@ -10,6 +12,7 @@ const links = [
 ]
 
 function Header({ hash }) {
+  const { t } = useLanguage()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
 
@@ -17,7 +20,7 @@ function Header({ hash }) {
     <header className="header">
       <div className="container header-inner">
         <Brand />
-        <nav id="menu" className={open ? 'menu open' : 'menu'} aria-label="Ibice by'urubuga">
+        <nav id="menu" className={open ? 'menu open' : 'menu'} aria-label={t("Ibice by'urubuga")}>
           {links.map((link) => (
             <a
               key={link.href}
@@ -25,14 +28,15 @@ function Header({ hash }) {
               onClick={close}
               aria-current={hash === link.href ? 'page' : undefined}
             >
-              {link.label}
+              {t(link.label)}
             </a>
           ))}
           <a className="btn btn-primary" href="#/signup">
-            Koresha Randa <Icon name="arrow" />
+            {t('Koresha Randa')} <Icon name="arrow" />
           </a>
         </nav>
         <div className="header-actions">
+          <LanguageSwitch />
           <ThemeToggle />
           <button
             type="button"
@@ -40,7 +44,7 @@ function Header({ hash }) {
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-controls="menu"
-            aria-label={open ? 'Funga urutonde' : 'Fungura urutonde'}
+            aria-label={t(open ? 'Funga urutonde' : 'Fungura urutonde')}
           >
             <Icon name={open ? 'close' : 'menu'} />
           </button>
