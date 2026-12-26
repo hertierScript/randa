@@ -1,31 +1,27 @@
-<<<<<<< HEAD
-# EBM & Tax Management System
+# Randa
 
-EBM & Tax is a management application designed to simplify the handling of EMB operations and tax-related activities. It helps staff organize records, manage information, and improve daily workflows through a simple and user-friendly interface.
+Web front end for Randa, a tool for Rwandan merchants to manage sales, stock and EBM invoices.
+The interface is in Kinyarwanda.
 
-## Features
-- Staff and user management
-- Tax information management
-- Organized record-keeping
-- Easy access to important information
+## Run
 
-## Purpose
-To improve efficiency, accuracy, and organization in EMB and tax management.
-=======
-# React + Vite
+```bash
+npm install
+npm run dev
+```
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Pages
 
-Currently, two official plugins are available:
+| Address | Page |
+| --- | --- |
+| `#top` | Landing page |
+| `#/login` | Log in |
+| `#/signup` | Create account |
+| `#/contact` | Contact |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Before launch
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
->>>>>>> 2f884af (Initial Commit)
+- Login, signup and contact forms have no backend. They tell the visitor nothing was sent.
+- EBM invoicing is not built. It needs RRA certification before it is offered as live.
+- Replace the placeholder details in `src/contact.js` and add a WhatsApp link.
+- Sales figures on the landing page are sample data.

@@ -1,23 +1,41 @@
-import './App.css'
-import Navigation from './components/Navigation/Navigation'
-import Hero from './components/Hero/Hero'
-import Features from './components/Features/Features'
-import Steps from './components/Steps/Steps'
-import Cta from './components/Cta/Cta'
-import Footer from './components/Footer/Footer'
+import { useEffect, useState } from 'react'
+import Header from './components/Header'
+import Footer from './components/Footer'
+import Home from './pages/Home'
+import Contact from './pages/Contact'
+import Auth from './pages/Auth'
+
+// "#/name" is a page, "#name" is a section of the home page.
+const useHash = () => {
+  const [hash, setHash] = useState(window.location.hash)
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+  return hash
+}
 
 function App() {
+  const hash = useHash()
+
+  useEffect(() => {
+    const id = hash.startsWith('#/') ? '' : hash.slice(1)
+    const target = id && document.getElementById(id)
+    if (target) target.scrollIntoView()
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [hash])
+
+  if (hash === '#/login' || hash === '#/signup') {
+    return <Auth key={hash} signup={hash === '#/signup'} />
+  }
+
   return (
-    <div className="app">
-      <Navigation />
-      <main className="app-main">
-        <Hero />
-        <Features />
-        <Steps />
-        <Cta />
-      </main>
+    <>
+      <Header hash={hash} />
+      <main>{hash === '#/contact' ? <Contact /> : <Home />}</main>
       <Footer />
-    </div>
+    </>
   )
 }
 

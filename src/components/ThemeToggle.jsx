@@ -1,0 +1,30 @@
+import { useEffect, useState } from 'react'
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme || 'light',
+  )
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('theme', theme)
+    } catch {
+      // storage can be blocked; the theme still applies for this visit
+    }
+  }, [theme])
+
+  const dark = theme === 'dark'
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      aria-label={dark ? 'Koresha ibara ryera' : 'Koresha ibara ryijimye'}
+    >
+      {dark ? '☀' : '☾'}
+    </button>
+  )
+}
+
+export default ThemeToggle

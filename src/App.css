@@ -1,9 +1,0 @@
-.app {
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-}
-
-.app-main {
-  flex: 1;
-}
