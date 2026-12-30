@@ -5,6 +5,8 @@ import Footer from './components/Footer'
 import Home from './pages/Home'
 import Contact from './pages/Contact'
 import Auth from './pages/Auth'
+import Setup from './pages/Setup'
+import Dashboard from './pages/Dashboard'
 
 // "#/name" is a page, "#name" is a section of the home page.
 const useHash = () => {
@@ -27,6 +29,9 @@ function App() {
     if (target) target.scrollIntoView()
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [hash])
+
+  if (hash === '#/setup') return <Setup />
+  if (hash === '#/dashboard') return <Dashboard />
 
   if (hash === '#/login' || hash === '#/signup') {
     return <Auth key={hash} signup={hash === '#/signup'} />

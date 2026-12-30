@@ -1,0 +1,25 @@
+.wizard { width: min(100%, 480px); margin: auto; }
+.wizard progress { width: 100%; height: 6px; accent-color: var(--accent); }
+.wizard .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.choice[aria-pressed='true'] { border-color: var(--accent); background: var(--tint); box-shadow: 0 0 0 1px var(--accent); }
+.type { display: grid; justify-items: center; font-weight: 600; }
+.type span { font-size: 2rem; }
+.dashboard { padding: 32px 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+.shell { width: min(1280px, 100% - 32px); margin-inline: auto; }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.side { display: flex; flex-direction: column; gap: 4px; }
+.side button, .side a { padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.side [aria-current] { background: var(--tint); color: var(--accent-text); font-weight: 700; }
+.board { display: grid; gap: 16px; padding-bottom: 32px; }
+.board h1 { font-size: 1.6rem; margin: 0 auto 0 0; }
+.board .cards { margin: 0; }
+.board-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.board select { padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 200px; }
+.bars span { flex: 1; background: var(--accent); border-radius: 4px 4px 0 0; }
+.row { display: flex; justify-content: space-between; gap: 8px; }
+@media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .side { flex-direction: row; overflow-x: auto; white-space: nowrap; align-items: center; } }

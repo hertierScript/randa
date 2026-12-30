@@ -5,9 +5,27 @@ import DemoForm from '../components/DemoForm'
 import Field from '../components/Field'
 import Icon from '../components/Icon'
 import ThemeToggle from '../components/ThemeToggle'
+import { save } from '../portal/store'
 import Logo from '../assets/logo.png'
 
+// Sign-up moves on to the business setup. Only the name is kept.
+function SignupForm({ className, children }) {
+  return (
+    <form
+      className={className}
+      onSubmit={(event) => {
+        event.preventDefault()
+        save({ name: event.currentTarget.elements.name.value })
+        window.location.hash = '#/setup'
+      }}
+    >
+      {children}
+    </form>
+  )
+}
+
 function Auth({ signup }) {
+  const Form = signup ? SignupForm : DemoForm
   const { t } = useLanguage()
   const title = signup ? 'Fungura konti' : 'Injira muri Randa'
   return (
@@ -24,7 +42,7 @@ function Auth({ signup }) {
       </header>
 
       <main className={signup ? 'card auth-card signup' : 'card auth-card'}>
-        <DemoForm className="form">
+        <Form className="form">
           <nav className="tabs">
             <a href="#/login" aria-current={signup ? undefined : 'page'}>{t("Injira")}</a>
             <a href="#/signup" aria-current={signup ? 'page' : undefined}>{t("Fungura konti")}</a>
@@ -34,7 +52,7 @@ function Auth({ signup }) {
             {t(signup ? 'Tangira gucunga ubucuruzi bwawe na Randa.' : 'Komeza gucunga ubucuruzi bwawe na Randa.')}
           </p>
           {signup && (
-            <Field label="Amazina yawe" placeholder="Andika amazina yawe" autoComplete="name" required />
+            <Field name="name" label="Amazina yawe" placeholder="Andika amazina yawe" autoComplete="name" required />
           )}
           <Field label="Imeyili" type="email" placeholder="izina@example.com" autoComplete="email" required />
           <Field
@@ -47,7 +65,7 @@ function Auth({ signup }) {
           <button className="btn btn-primary" type="submit">
             {t(signup ? 'Fungura konti' : 'Injira')} <Icon name="right" />
           </button>
-        </DemoForm>
+        </Form>
 
         <aside className="auth-art">
           <p className="pill">Randa / EBM</p>
