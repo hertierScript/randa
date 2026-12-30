@@ -1,6 +1,6 @@
 import { useLanguage } from '../i18n/context'
 import HeroArt from '../components/HeroArt'
-import Portal from '../components/Portal'
+import Showcase from '../components/Showcase'
 import Marquee from '../components/Marquee'
 import Icon from '../components/Icon'
 import Logo from '../assets/logo.png'
@@ -53,7 +53,7 @@ function Home() {
 
       <Marquee />
 
-      <Portal />
+      <Showcase />
 
       <div className="strip">
         <div className="container strip-inner kicker">
