@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header'
+import { useMotion } from './components/useMotion'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Contact from './pages/Contact'
@@ -18,6 +19,7 @@ const useHash = () => {
 
 function App() {
   const hash = useHash()
+  useMotion(hash.startsWith('#/') ? hash : 'home')
 
   useEffect(() => {
     const id = hash.startsWith('#/') ? '' : hash.slice(1)
