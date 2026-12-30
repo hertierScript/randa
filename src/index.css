@@ -53,7 +53,7 @@ img { display: block; }
 .icon { width: 18px; height: 18px; flex: none; }
 .badge { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--tint); color: var(--accent-text); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text); font: 600 15px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .btn:hover { border-color: var(--accent); }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .icon-button { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; }
@@ -69,12 +69,6 @@ img { display: block; }
 .hero { padding: 64px 0; }
 .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
-.orb { display: grid; place-items: center; aspect-ratio: 1; width: min(100%, 460px); margin-inline: auto; border-radius: 50%; background: radial-gradient(circle, #1a1230 0 62%, #d35ab5 63%, transparent 64%); }
-.phone { width: min(270px, 82%); padding: 20px 16px; background: var(--surface); border: 7px solid #24345c; border-radius: 36px; }
-.phone-title { font-size: 22px; font-weight: 800; }
-.total { padding: 12px; border-radius: 12px; background: var(--tint); margin-bottom: 12px; }
-.total span { display: block; font-size: 12px; color: var(--muted); }
-.total strong { font-size: 26px; }
 .sale { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--tint); font-size: 13px; }
 
 .strip { background: var(--tint); border-block: 1px solid var(--border); padding: 18px 0; }
@@ -115,7 +109,7 @@ img { display: block; }
 .form.two { display: grid; grid-template-columns: 1fr 1fr; }
 .full { grid-column: 1 / -1; min-width: 0; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; min-width: 0; }
-.field input, .field textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: 400 16px inherit; font-family: inherit; }
+.field input, .field textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 16px; }
 .form .notice { min-height: 1.6em; grid-column: 1 / -1; color: var(--accent-text); font-size: 14px; }
 .methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
 .methods a, .methods p { overflow-wrap: anywhere; }
@@ -172,7 +166,7 @@ h1 span, h2 span { background: var(--gradient-text); background-clip: text; -web
 .hero { background: radial-gradient(60% 80% at 85% 20%, rgb(124 58 237 / 0.14), transparent), radial-gradient(60% 80% at 5% 90%, rgb(63 102 223 / 0.14), transparent); }
 .tinted, .strip, .auth-art { background: var(--wash); }
 .chart li span, .days .active { background: var(--gradient); }
-.badge, .total { background: var(--wash); }
+.badge { background: var(--wash); }
 
 /* Centre the navigation: equal side columns keep it in the middle */
 .header-inner { display: grid; grid-template-columns: 1fr auto 1fr; }

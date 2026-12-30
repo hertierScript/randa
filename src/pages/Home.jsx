@@ -1,4 +1,5 @@
 import { useLanguage } from '../i18n/context'
+import HeroArt from '../components/HeroArt'
 import Icon from '../components/Icon'
 import Logo from '../assets/logo.png'
 
@@ -18,9 +19,6 @@ const faqs = [
   ['Mpitamo ute kwibutswa?', 'Hitamo uko wibutswa raporo, ibishize, cyangwa igihe cyo gutanga EBM.'],
   ['Nihe nakoreshereza Randa?', 'Kuri telefoni no kuri mudasobwa, aho ukorera hose.'],
 ]
-
-// Illustration only: sample figures, not real data.
-const sales = [['Umukiriya A', '12,990'], ['Umukiriya B', '8,500'], ['Umukiriya C', '23,000']]
 
 function Home() {
   const { t } = useLanguage()
@@ -47,22 +45,7 @@ function Home() {
             <p className="kicker">{t("Ubucuruzi bwawe, mu biganza byawe.")}</p>
           </div>
 
-          <div className="orb">
-            <div className="phone" role="img" aria-label={t("Urugero rw'ibyacurujwe muri Randa")}>
-              <p className="pill">{t("Urugero")}</p>
-              <p className="phone-title">{t("Uyu munsi")}</p>
-              <div className="total">
-                <span>{t("Ibyacurujwe")}</span>
-                <strong>44,490 RWF</strong>
-              </div>
-              {sales.map(([name, amount]) => (
-                <p className="sale" key={name}>
-                  <span>{name.replace('Umukiriya', t('Umukiriya'))}</span>
-                  <b>{amount} RWF</b>
-                </p>
-              ))}
-            </div>
-          </div>
+          <HeroArt />
         </div>
       </section>
 
