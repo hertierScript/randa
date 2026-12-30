@@ -7,7 +7,7 @@
   --border: #e2dcf5;
   --accent-text: #4f2fc9;
   --gold: #c99a45;
-  --display: 'Fraunces Variable', Georgia, serif;
+  --display: 'Outfit Variable', system-ui, sans-serif;
   --shine: linear-gradient(100deg, #2c50c4, #7c3aed 30%, #d6338a 50%, #7c3aed 70%, #2c50c4);
 }
 :root[data-theme='dark'] {
@@ -21,14 +21,14 @@
   --gold: #e3bd72;
   --shine: linear-gradient(100deg, #8ea8ff, #c09bff 30%, #ff8cc8 50%, #c09bff 70%, #8ea8ff);
 }
-body { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; }
+body { font-family: 'Outfit Variable', system-ui, sans-serif; }
 h1, h2, h3, .brand { font-family: var(--display); }
-h1, h2 { font-weight: 640; letter-spacing: -0.025em; }
+h1, h2 { font-weight: 700; letter-spacing: -0.025em; }
 h3 { font-weight: 600; letter-spacing: -0.01em; }
 h1 { font-size: clamp(2.3rem, 5.4vw, 4.3rem); line-height: 1.06; }
 h2 { font-size: clamp(1.75rem, 3.4vw, 2.8rem); }
 .brand { letter-spacing: 0.06em; }
-h1 span, h2 span { padding: 0 0.08em 0.08em 0; font-style: italic; background: var(--shine) 0 0 / 200% 100%; background-clip: text; -webkit-background-clip: text; animation: shine 7s linear infinite; }
+h1 span, h2 span { padding: 0 0.08em 0.08em 0; background: var(--shine) 0 0 / 200% 100%; background-clip: text; -webkit-background-clip: text; animation: shine 7s linear infinite; }
 .kicker { display: flex; align-items: center; gap: 10px; letter-spacing: 0.18em; }
 .section .kicker::before, .hero .kicker::before { content: ''; width: 28px; height: 1px; flex: none; background: var(--gold); }
 .closing .kicker { justify-content: center; }
@@ -65,7 +65,7 @@ h1 span, h2 span { padding: 0 0.08em 0.08em 0; font-style: italic; background: v
 .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 .marquee ul { display: flex; }
-.marquee li { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font: italic 500 22px var(--display); }
+.marquee li { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font: 600 22px var(--display); }
 .marquee li::after { content: '✦'; color: #e3bd72; font-size: 14px; }
 
 /* Cards: soft depth and a light that follows the pointer */

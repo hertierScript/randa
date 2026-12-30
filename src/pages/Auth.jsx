@@ -5,7 +5,7 @@ import DemoForm from '../components/DemoForm'
 import Field from '../components/Field'
 import Icon from '../components/Icon'
 import ThemeToggle from '../components/ThemeToggle'
-import { save } from '../portal/store'
+import { load, save } from '../portal/store'
 import Logo from '../assets/logo.png'
 
 // Sign-up moves on to the business setup. Only the name is kept.
@@ -24,8 +24,23 @@ function SignupForm({ className, children }) {
   )
 }
 
+// No accounts yet: logging in reopens the business saved in this browser.
+function ReturnForm({ className, children }) {
+  return (
+    <form
+      className={className}
+      onSubmit={(event) => {
+        event.preventDefault()
+        window.location.hash = '#/dashboard'
+      }}
+    >
+      {children}
+    </form>
+  )
+}
+
 function Auth({ signup }) {
-  const Form = signup ? SignupForm : DemoForm
+  const Form = signup ? SignupForm : load().type ? ReturnForm : DemoForm
   const { t } = useLanguage()
   const title = signup ? 'Fungura konti' : 'Injira muri Randa'
   return (
