@@ -44,7 +44,7 @@ function Dashboard() {
           <div className="board-head">
             <h1>{say(page ?? overview)}</h1>
             <select aria-label={t('Ukora ubuhe bucuruzi?')} value={preview} onChange={(e) => { setPreview(e.target.value); setPage(null) }}>
-              {Object.entries(businessTypes).map(([key, item]) => <option key={key} value={key}>{item.icon} {t(item.name)}</option>)}
+              {Object.entries(businessTypes).map(([key, item]) => <option key={key} value={key}>{t(item.name)}</option>)}
             </select>
             <select aria-label={say(['Igihe', 'Period', 'Période'])} value={days} onChange={(e) => setDays(Number(e.target.value))}>
               {[7, 30].map((n) => <option key={n} value={n}>{say([`Iminsi ${n}`, `Last ${n} days`, `${n} derniers jours`])}</option>)}

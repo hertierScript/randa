@@ -43,7 +43,11 @@ function Setup() {
               <div className="types">
                 {Object.entries(businessTypes).map(([key, item]) => (
                   <button type="button" key={key} className="choice type" aria-pressed={data.type === key} onClick={() => { setData({ ...data, type: key, detail: '' }); setStep(2) }}>
-                    <span aria-hidden="true">{item.icon}</span>
+                    <img
+                      src={`${import.meta.env.BASE_URL}business/${item.image}`}
+                      alt=""
+                      onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
+                    />
                     {t(item.name)}
                   </button>
                 ))}
