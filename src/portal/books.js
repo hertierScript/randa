@@ -7,9 +7,10 @@ export const day = (back = 0) => {
 
 export const money = (n) => `${n < 0 ? '−' : ''}RWF ${Math.abs(Math.round(n)).toLocaleString('en-US')}`
 
-// Pieces promised to open tables and deliveries but not yet paid for.
+// Pieces promised to open tables but not yet paid for.
 export const reserved = (books, itemId) =>
-  [...Object.values(books.orders ?? {}).flat(), ...(books.deliveries ?? []).flatMap((d) => d.lines)]
+  Object.values(books.orders ?? {})
+    .flat()
     .filter((l) => l.itemId === itemId)
     .reduce((a, l) => a + l.qty, 0)
 
@@ -54,21 +55,17 @@ export function sampleBooks(type, services, features) {
       const item = items[(back + n * 3) % items.length]
       const qty = item.price >= 8000 ? 1 : 2 + ((back + n) % 3)
       const owes = has('credit') && n === 0 && back % 9 === 2
-      sales.push({ id: `s${back}-${n}`, date: day(back), itemId: item.id, name: item.name, qty, price: item.price, cost: item.cost, method: owes ? 'Ideni' : ['Cash', 'MoMo', 'MoMo', 'Card'][(back + n) % 4], customer: owes ? `Client ${'ABCD'[(back - 2) / 9]}` : '', cashier: staff[n % 2]?.name, sample: true })
+      sales.push({ id: `s${back}-${n}`, date: day(back), itemId: item.id, name: item.name, qty, price: item.price, cost: item.cost, method: owes ? 'Ideni' : ['Cash', 'MoMo', 'MoMo', 'Card'][(back + n) % 4], customer: owes ? `0788 000 00${(back - 2) / 9}` : '', cashier: staff[n % 2]?.name, sample: true })
     }
   }
   const expenses = (spending[type] || spending.default).flatMap(([name, amount, every], i) =>
     Array.from({ length: Math.ceil(30 / every) }, (_, n) => ({ id: `e${i}-${n}`, date: day((n * every + i * 3 + 9) % 30), name, amount, sample: true })),
   )
-  const delivers = has('delivery')
-  const riders = delivers ? [{ id: 'r1', name: 'Jean' }, { id: 'r2', name: 'Claude' }] : []
-  const deliveries = delivers
-    ? [
-        { id: 'd1', customer: 'Client E', phone: '0780 000 000', address: 'Kimironko', rider: 'Jean', status: 'out', lines: [{ itemId: 'item0', qty: 2 }] },
-        { id: 'd2', customer: 'Client F', phone: '0780 000 001', address: 'Remera', rider: '', status: 'new', lines: [{ itemId: 'item1', qty: 1 }] },
-      ]
-    : []
-  return { sample: true, type: [type, ...features].join(), items, sales, expenses, staff, riders, deliveries }
+  // A couple of recent sales that were delivered.
+  if (has('delivery')) {
+    sales.slice(-2).forEach((sale, i) => Object.assign(sale, { customer: `0780 000 00${i}`, address: ['Kimironko', 'Remera'][i], plate: ['RA 001 A', 'RB 002 B'][i] }))
+  }
+  return { sample: true, type: [type, ...features, 'v2'].join(), items, sales, expenses, staff }
 }
 
 export function totals(books, days) {

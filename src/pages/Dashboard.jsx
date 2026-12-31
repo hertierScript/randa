@@ -6,8 +6,7 @@ import ThemeToggle from '../components/ThemeToggle'
 import { useLanguage } from '../i18n/context'
 import { ahead, day, freeStock, money, newId, sampleBooks } from '../portal/books'
 import { businessTypes, toolsOf } from '../portal/businessTypes'
-import Delivery from '../portal/Delivery'
-import DeliveryFields from '../portal/DeliveryFields'
+import PhoneField from '../portal/PhoneField'
 import PayFields from '../portal/PayFields'
 import Staff from '../portal/Staff'
 import Tables from '../portal/Tables'
@@ -20,11 +19,12 @@ import '../portal/portal.css'
 
 const periods = [[1, 'Uyu munsi'], [7, 'Iminsi 7'], [30, 'Iminsi 30']]
 
-function SaleFields({ items, left, nameOf, has, staff }) {
+function SaleFields({ items, left, nameOf, has, staff, plates }) {
   const { t } = useLanguage()
   const available = items.filter((i) => left(i) > 0)
   const [id, setId] = useState(available[0]?.id)
   const [qty, setQty] = useState(1)
+  const [delivery, setDelivery] = useState(false)
   const item = available.find((i) => i.id === id)
   if (!item) return <p>{t('Banza wongere ibicuruzwa mu bubiko.')}</p>
   return (
@@ -39,7 +39,23 @@ function SaleFields({ items, left, nameOf, has, staff }) {
         <span>{t('Umubare')}</span>
         <input name="qty" type="number" min="1" step="1" max={item.stock === null ? undefined : left(item)} value={qty} onChange={(e) => setQty(e.target.value)} required />
       </label>
-      <PayFields has={has} staff={staff} />
+      {has('delivery') && (
+        <fieldset className="p-methods">
+          <legend>{t('Aho ayifatira')}</legend>
+          {[[false, 'Ku iduka'], [true, 'Kuyimugezaho']].map(([value, label]) => (
+            <label key={label}><input type="radio" name="where" checked={delivery === value} onChange={() => setDelivery(value)} /><span>{t(label)}</span></label>
+          ))}
+        </fieldset>
+      )}
+      {delivery && (
+        <>
+          <Input label="Aho bijya" name="address" pattern=".*\S.*" />
+          <Input label="Plaki y’umumotari" name="plate" pattern=".*\S.*" placeholder="RA 123 B" autoCapitalize="characters" list="plates" />
+          <datalist id="plates">{plates.map((p) => <option key={p} value={p} />)}</datalist>
+          <PhoneField />
+        </>
+      )}
+      <PayFields has={has} staff={staff} askPhone={!delivery} />
       <p className="p-total"><span>{t('Yose hamwe')}</span><strong>{money(item.price * (Number(qty) || 0))}</strong></p>
     </>
   )
@@ -65,7 +81,7 @@ function Dashboard() {
   const features = toolsOf(type)
   const has = (key) => features.includes(key)
   const [books, setBooks] = useState(() =>
-    profile.books && !(profile.books.sample && profile.books.type !== [type, ...features].join())
+    profile.books && !(profile.books.sample && profile.books.type !== [type, ...features, 'v2'].join())
       ? profile.books
       : sampleBooks(type, !goods, features),
   )
@@ -89,10 +105,11 @@ function Dashboard() {
     setToast(message)
   }
 
-  const addSale = ({ item: id, qty, method, customer = '', cashier }) =>
+  const addSale = ({ item: id, qty, method, customer = '', cashier, address, plate }) =>
     change((now) => {
       const item = now.items.find((i) => i.id === id)
       const sale = { id: newId(), date: day(), itemId: id, name: nameOf(item), qty: Number(qty), price: item.price, cost: item.cost, method, customer: customer.trim(), cashier }
+      if (address) Object.assign(sale, { address: address.trim(), plate: plate.trim().toUpperCase() })
       return {
         sales: [...now.sales, sale],
         items: now.items.map((i) => (i.id === id && i.stock !== null ? { ...i, stock: i.stock - sale.qty } : i)),
@@ -143,12 +160,10 @@ function Dashboard() {
   const dropLine = (table, itemId) =>
     setBooks((now) => ({ ...now, orders: { ...now.orders, [table]: now.orders[table].filter((l) => l.itemId !== itemId) } }))
 
-  // Paying a table or a delivery turns its lines into sales and takes the pieces out of stock.
-  const payOrder = ({ method, customer = '', cashier }) =>
+  // Paying a table turns its order into sales and takes the pieces out of stock.
+  const payTable = ({ method, customer = '', cashier }) =>
     change((now) => {
-      const { table, delivery } = modal
-      const source = delivery ? now.deliveries.find((d) => d.id === delivery.id).lines : now.orders[table]
-      const lines = source.filter((l) => now.items.some((i) => i.id === l.itemId))
+      const lines = now.orders[modal.table].filter((l) => now.items.some((i) => i.id === l.itemId))
       const sales = lines.map((l) => {
         const item = now.items.find((i) => i.id === l.itemId)
         return { id: newId(), date: day(), itemId: item.id, name: nameOf(item), qty: l.qty, price: item.price, cost: item.cost, method, customer: customer.trim(), cashier }
@@ -159,27 +174,13 @@ function Dashboard() {
           const line = lines.find((l) => l.itemId === i.id)
           return line && i.stock !== null ? { ...i, stock: Math.max(0, i.stock - line.qty) } : i
         }),
-        ...(delivery
-          ? { deliveries: now.deliveries.filter((d) => d.id !== delivery.id) }
-          : { orders: { ...now.orders, [table]: [] } }),
+        orders: { ...now.orders, [modal.table]: [] },
       }
     }, 'Igurisha ryanditswe')
 
-  // The form repeats the "item" and "qty" fields, one pair per line.
-  const addDelivery = (values, form) => {
-    const qty = form.getAll('qty')
-    const lines = form.getAll('item').map((itemId, i) => ({ itemId, qty: Number(qty[i]) }))
-    const { customer, phone, address, rider = '' } = values
-    change((now) => ({
-      deliveries: [...(now.deliveries ?? []), { id: newId(), customer: customer.trim(), phone, address, rider, status: 'new', lines }],
-    }), 'Byabitswe')
-  }
-  const updateDelivery = (order, patch) =>
-    setBooks((now) => ({ ...now, deliveries: now.deliveries.map((d) => (d.id === order.id ? { ...d, ...patch } : d)) }))
-
   const startFresh = () => {
     if (window.confirm(t("Urashaka gusiba ingero zose ugatangira ibyawe?"))) {
-      setBooks({ sample: false, type: [type, ...features].join(), items: [], sales: [], expenses: [], staff: [] })
+      setBooks({ sample: false, type: [type, ...features, 'v2'].join(), items: [], sales: [], expenses: [], staff: [] })
       setView('stock')
     }
   }
@@ -187,7 +188,6 @@ function Dashboard() {
   const tabs = [
     ['overview', 'home', 'Incamake'],
     ...(has('tables') ? [['tables', 'table', 'Ameza']] : []),
-    ...(has('delivery') ? [['delivery', 'bike', 'Kugemura']] : []),
     ['sales', 'cart', 'Igurisha'],
     ['stock', 'box', goods ? 'Ububiko' : 'Serivisi'],
     ...(has('staff') ? [['staff', 'user', 'Abakozi']] : []),
@@ -228,7 +228,7 @@ function Dashboard() {
 
         <main className="p-main">
           <div className="p-tools">
-            {!['stock', 'tables', 'delivery'].includes(view) && (
+            {view !== 'stock' && view !== 'tables' && (
               <div className="p-periods" role="group" aria-label={t('Igihe')}>
                 {periods.map(([n, label]) => <button type="button" key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{t(label)}</button>)}
               </div>
@@ -242,35 +242,18 @@ function Dashboard() {
           {view === 'sales' && <Sales books={books} days={days} onSale={() => setModal({ kind: 'sale' })} onRemove={removeSale} />}
           {view === 'stock' && <Stock books={books} goods={goods} expiry={has('expiry')} onAdd={() => setModal({ kind: 'item' })} onEdit={(item) => setModal({ kind: 'item', item })} onRemove={(item) => remove('items', item)} />}
           {view === 'tables' && <Tables books={books} nameOf={nameOf} onAdd={order} onDrop={dropLine} onCount={(n) => setBooks((now) => ({ ...now, tableCount: n }))} onPay={(table) => setModal({ kind: 'pay', table })} />}
-          {view === 'delivery' && (
-            <Delivery
-              books={books}
-              nameOf={nameOf}
-              onNew={() => setModal({ kind: 'delivery' })}
-              onSend={updateDelivery}
-              onDone={(delivery) => setModal({ kind: 'pay', delivery })}
-              onCancel={(order) => remove('deliveries', order)}
-              onAddRider={(name) => change((now) => ({ riders: [...(now.riders ?? []), { id: newId(), name }] }), 'Byabitswe')}
-              onRemoveRider={(rider) => remove('riders', rider)}
-            />
-          )}
           {view === 'staff' && <Staff books={books} days={days} onAdd={(name) => change((now) => ({ staff: [...(now.staff ?? []), { id: newId(), name }] }), 'Byabitswe')} onRemove={(p) => remove('staff', p)} />}
         </main>
       </div>
 
       {modal?.kind === 'sale' && (
         <Modal title="Igurisha rishya" submit={books.items.some((i) => freeStock(books, i) > 0) ? 'Bika' : null} onSubmit={addSale} onClose={() => setModal(null)}>
-          <SaleFields items={books.items} left={(i) => freeStock(books, i)} nameOf={nameOf} has={has} staff={books.staff ?? []} />
-        </Modal>
-      )}
-      {modal?.kind === 'delivery' && (
-        <Modal title="Komande nshya" submit={books.items.some((i) => freeStock(books, i) > 0) ? 'Bika' : null} onSubmit={addDelivery} onClose={() => setModal(null)}>
-          <DeliveryFields items={books.items} riders={books.riders ?? []} nameOf={nameOf} left={(i) => freeStock(books, i)} />
+          <SaleFields items={books.items} left={(i) => freeStock(books, i)} nameOf={nameOf} has={has} staff={books.staff ?? []} plates={[...new Set(books.sales.map((x) => x.plate).filter(Boolean))]} />
         </Modal>
       )}
       {modal?.kind === 'pay' && (
-        <Modal title="Ishyura" submit="Bika" onSubmit={payOrder} onClose={() => setModal(null)}>
-          <PayFields has={has} staff={books.staff ?? []} customer={modal.delivery?.customer} />
+        <Modal title="Ishyura" submit="Bika" onSubmit={payTable} onClose={() => setModal(null)}>
+          <PayFields has={has} staff={books.staff ?? []} />
         </Modal>
       )}
       {modal?.kind === 'item' && (
