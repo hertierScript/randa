@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import Contact from './pages/Contact'
 import Auth from './pages/Auth'
 import Setup from './pages/Setup'
+import Connect from './pages/Connect'
 import Dashboard from './pages/Dashboard'
 
 // "#/name" is a page, "#name" is a section of the home page.
@@ -32,6 +33,7 @@ function App() {
 
   if (hash === '#/setup') return <Setup />
   if (hash === '#/dashboard') return <Dashboard />
+  if (hash === '#/connect') return <Connect />
 
   if (hash === '#/login' || hash === '#/signup') {
     return <Auth key={hash} signup={hash === '#/signup'} />

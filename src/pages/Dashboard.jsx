@@ -4,7 +4,11 @@ import Icon from '../components/Icon'
 import LanguageSwitch from '../components/LanguageSwitch'
 import ThemeToggle from '../components/ThemeToggle'
 import { useLanguage } from '../i18n/context'
-import { day, money, newId, sampleBooks, sellsServices } from '../portal/books'
+import { ahead, day, money, newId, sampleBooks } from '../portal/books'
+import { businessTypes, featuresOf } from '../portal/businessTypes'
+import PayFields from '../portal/PayFields'
+import Staff from '../portal/Staff'
+import Tables from '../portal/Tables'
 import Modal from '../portal/Modal'
 import Overview from '../portal/Overview'
 import Sales from '../portal/Sales'
@@ -14,7 +18,7 @@ import '../portal/portal.css'
 
 const periods = [[1, 'Uyu munsi'], [7, 'Iminsi 7'], [30, 'Iminsi 30']]
 
-function SaleFields({ items, nameOf }) {
+function SaleFields({ items, nameOf, has, staff }) {
   const { t } = useLanguage()
   const available = items.filter((i) => i.stock === null || i.stock > 0)
   const [id, setId] = useState(available[0]?.id)
@@ -33,12 +37,7 @@ function SaleFields({ items, nameOf }) {
         <span>{t('Umubare')}</span>
         <input name="qty" type="number" min="1" step="1" max={item.stock ?? undefined} value={qty} onChange={(e) => setQty(e.target.value)} required />
       </label>
-      <fieldset className="p-methods">
-        <legend>{t('Kwishyura')}</legend>
-        {['MoMo', 'Cash', 'Card'].map((m) => (
-          <label key={m}><input type="radio" name="method" value={m} defaultChecked={m === 'MoMo'} /><span>{m}</span></label>
-        ))}
-      </fieldset>
+      <PayFields has={has} staff={staff} />
       <p className="p-total"><span>{t('Yose hamwe')}</span><strong>{money(item.price * (Number(qty) || 0))}</strong></p>
     </>
   )
@@ -59,10 +58,14 @@ const amount = { type: 'number', min: '0', step: '1', inputMode: 'numeric' }
 function Dashboard() {
   const { t } = useLanguage()
   const [profile] = useState(load)
-  const type = profile.type || 'shop'
-  const goods = !sellsServices(type)
+  const type = businessTypes[profile.type] ? profile.type : 'shop'
+  const goods = !businessTypes[type].services
+  const features = featuresOf({ ...profile, type })
+  const has = (key) => features.includes(key)
   const [books, setBooks] = useState(() =>
-    profile.books && !(profile.books.sample && profile.books.type !== type) ? profile.books : sampleBooks(type),
+    profile.books && !(profile.books.sample && profile.books.type !== [type, ...features].join())
+      ? profile.books
+      : sampleBooks(type, !goods, features),
   )
   const [view, setView] = useState('overview')
   const [days, setDays] = useState(7)
@@ -84,10 +87,10 @@ function Dashboard() {
     setToast(message)
   }
 
-  const addSale = ({ item: id, qty, method }) =>
+  const addSale = ({ item: id, qty, method, customer = '', cashier }) =>
     change((now) => {
       const item = now.items.find((i) => i.id === id)
-      const sale = { id: newId(), date: day(), itemId: id, name: nameOf(item), qty: Number(qty), price: item.price, cost: item.cost, method }
+      const sale = { id: newId(), date: day(), itemId: id, name: nameOf(item), qty: Number(qty), price: item.price, cost: item.cost, method, customer: customer.trim(), cashier }
       return {
         sales: [...now.sales, sale],
         items: now.items.map((i) => (i.id === id && i.stock !== null ? { ...i, stock: i.stock - sale.qty } : i)),
@@ -114,6 +117,7 @@ function Dashboard() {
       cost: Number(values.cost),
       price: Number(values.price),
       stock: values.stock === undefined || values.stock === '' ? null : Number(values.stock),
+      expires: values.expires ?? '',
     }
     change((now) => ({
       items: modal.item ? now.items.map((i) => (i.id === item.id ? item : i)) : [...now.items, item],
@@ -123,14 +127,52 @@ function Dashboard() {
   const addExpense = ({ name, amount: value }) =>
     change((now) => ({ expenses: [...now.expenses, { id: newId(), date: day(), name: name.trim(), amount: Number(value) }] }), 'Byabitswe')
 
+  const paid = (sale, method) =>
+    change((now) => ({ sales: now.sales.map((s) => (s.id === sale.id ? { ...s, method } : s)) }), 'Byabitswe')
+
+  const order = (table, itemId) =>
+    setBooks((now) => {
+      const lines = now.orders?.[table] ?? []
+      const next = lines.some((l) => l.itemId === itemId)
+        ? lines.map((l) => (l.itemId === itemId ? { ...l, qty: l.qty + 1 } : l))
+        : [...lines, { itemId, qty: 1 }]
+      return { ...now, orders: { ...now.orders, [table]: next } }
+    })
+  const dropLine = (table, itemId) =>
+    setBooks((now) => ({ ...now, orders: { ...now.orders, [table]: now.orders[table].filter((l) => l.itemId !== itemId) } }))
+
+  // Paying a table turns its order into sales and takes the pieces out of stock.
+  const payTable = ({ method, customer = '', cashier }) =>
+    change((now) => {
+      const lines = now.orders[modal.table].filter((l) => now.items.some((i) => i.id === l.itemId))
+      const sales = lines.map((l) => {
+        const item = now.items.find((i) => i.id === l.itemId)
+        return { id: newId(), date: day(), itemId: item.id, name: nameOf(item), qty: l.qty, price: item.price, cost: item.cost, method, customer: customer.trim(), cashier }
+      })
+      return {
+        sales: [...now.sales, ...sales],
+        items: now.items.map((i) => {
+          const line = lines.find((l) => l.itemId === i.id)
+          return line && i.stock !== null ? { ...i, stock: Math.max(0, i.stock - line.qty) } : i
+        }),
+        orders: { ...now.orders, [modal.table]: [] },
+      }
+    }, 'Igurisha ryanditswe')
+
   const startFresh = () => {
     if (window.confirm(t("Urashaka gusiba ingero zose ugatangira ibyawe?"))) {
-      setBooks({ sample: false, type, items: [], sales: [], expenses: [] })
+      setBooks({ sample: false, type: [type, ...features].join(), items: [], sales: [], expenses: [], staff: [] })
       setView('stock')
     }
   }
 
-  const tabs = [['overview', 'home', 'Incamake'], ['sales', 'cart', 'Ibyacurujwe'], ['stock', 'box', goods ? 'Ububiko' : 'Serivisi']]
+  const tabs = [
+    ['overview', 'home', 'Incamake'],
+    ...(has('tables') ? [['tables', 'table', 'Ameza']] : []),
+    ['sales', 'cart', 'Ibyacurujwe'],
+    ['stock', 'box', goods ? 'Ububiko' : 'Serivisi'],
+    ...(has('cashiers') ? [['staff', 'user', 'Abakasha']] : []),
+  ]
   const title = tabs.find(([key]) => key === view)[2]
   const business = profile.business || 'Randa'
 
@@ -140,7 +182,7 @@ function Dashboard() {
         <Brand />
         <div className="p-business">
           <span>{business.slice(0, 1).toUpperCase()}</span>
-          <div><strong>{business}</strong><small>{profile.district}</small></div>
+          <div><strong>{business}</strong><small>{t(businessTypes[type].name)}</small></div>
         </div>
         <nav>
           {tabs.map(([key, icon, label]) => (
@@ -167,7 +209,7 @@ function Dashboard() {
 
         <main className="p-main">
           <div className="p-tools">
-            {view !== 'stock' && (
+            {view !== 'stock' && view !== 'tables' && (
               <div className="p-periods" role="group" aria-label={t('Igihe')}>
                 {periods.map(([n, label]) => <button type="button" key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{t(label)}</button>)}
               </div>
@@ -177,15 +219,22 @@ function Dashboard() {
             )}
           </div>
 
-          {view === 'overview' && <Overview books={books} days={days} goods={goods} onStock={() => setView('stock')} onExpense={() => setModal({ kind: 'expense' })} onRemoveExpense={(e) => remove('expenses', e)} />}
+          {view === 'overview' && <Overview books={books} days={days} goods={goods} has={has} onPaid={paid} onStock={() => setView('stock')} onExpense={() => setModal({ kind: 'expense' })} onRemoveExpense={(e) => remove('expenses', e)} />}
           {view === 'sales' && <Sales books={books} days={days} onSale={() => setModal({ kind: 'sale' })} onRemove={removeSale} />}
-          {view === 'stock' && <Stock books={books} goods={goods} onAdd={() => setModal({ kind: 'item' })} onEdit={(item) => setModal({ kind: 'item', item })} onRemove={(item) => remove('items', item)} />}
+          {view === 'stock' && <Stock books={books} goods={goods} expiry={has('expiry')} onAdd={() => setModal({ kind: 'item' })} onEdit={(item) => setModal({ kind: 'item', item })} onRemove={(item) => remove('items', item)} />}
+          {view === 'tables' && <Tables books={books} nameOf={nameOf} onAdd={order} onDrop={dropLine} onCount={(n) => setBooks((now) => ({ ...now, tableCount: n }))} onPay={(table) => setModal({ kind: 'pay', table })} />}
+          {view === 'staff' && <Staff books={books} days={days} onAdd={(name) => change((now) => ({ staff: [...(now.staff ?? []), { id: newId(), name }] }), 'Byabitswe')} onRemove={(p) => remove('staff', p)} />}
         </main>
       </div>
 
       {modal?.kind === 'sale' && (
         <Modal title="Igurisha rishya" submit={books.items.some((i) => i.stock === null || i.stock > 0) ? 'Bika' : null} onSubmit={addSale} onClose={() => setModal(null)}>
-          <SaleFields items={books.items} nameOf={nameOf} />
+          <SaleFields items={books.items} nameOf={nameOf} has={has} staff={books.staff ?? []} />
+        </Modal>
+      )}
+      {modal?.kind === 'pay' && (
+        <Modal title="Ishyura" submit="Bika" onSubmit={payTable} onClose={() => setModal(null)}>
+          <PayFields has={has} staff={books.staff ?? []} />
         </Modal>
       )}
       {modal?.kind === 'item' && (
@@ -194,6 +243,7 @@ function Dashboard() {
           <Input label="Ikiguzi" name="cost" {...amount} defaultValue={modal.item?.cost ?? (goods ? '' : 0)} />
           <Input label="Igiciro" name="price" {...amount} defaultValue={modal.item?.price ?? ''} />
           {goods && <Input label="Ibisigaye" name="stock" {...amount} required={false} defaultValue={modal.item?.stock ?? ''} />}
+          {has('expiry') && <Input label="Itariki izarangiriraho" name="expires" type="date" required={false} min={modal.item ? undefined : ahead(0)} defaultValue={modal.item?.expires ?? ''} />}
         </Modal>
       )}
       {modal?.kind === 'expense' && (
