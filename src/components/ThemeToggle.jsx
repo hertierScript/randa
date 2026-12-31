@@ -24,7 +24,7 @@ function ThemeToggle() {
       onClick={() => setTheme(dark ? 'light' : 'dark')}
       aria-label={t(dark ? 'Koresha ibara ryera' : 'Koresha ibara ryijimye')}
     >
-      {dark ? '☀' : '☾'}
+      <img src={`${import.meta.env.BASE_URL}${dark ? 'sun' : 'moon'}.png`} alt="" width="24" height="24" />
     </button>
   )
 }
