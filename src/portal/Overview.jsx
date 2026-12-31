@@ -1,6 +1,6 @@
 import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
-import { day, money, totals } from './books'
+import { ahead, day, money, totals } from './books'
 
 function Stat({ label, value, icon, tone, note }) {
   return (
@@ -20,11 +20,14 @@ const niceMax = (n) => {
 }
 const short = (n) => (n >= 1000000 ? `${n / 1000000}M` : n >= 1000 ? `${n / 1000}K` : n)
 
-function Overview({ books, days, goods, onStock, onExpense, onRemoveExpense }) {
+function Overview({ books, days, goods, has, onPaid, onStock, onExpense, onRemoveExpense }) {
   const { t, lang } = useLanguage()
   const sum = totals(books, days)
   const low = books.items.filter((i) => i.stock !== null && i.stock <= 5)
   const loss = sum.profit < 0
+  const expiring = books.items.filter((i) => i.expires && i.expires <= ahead(30)).sort((a, b) => a.expires.localeCompare(b.expires))
+  const owed = books.sales.filter((s) => s.method === 'Ideni')
+  const nameOf = (i) => (i.sample ? t(i.name) : i.name)
 
   const span = days === 1 ? 7 : days
   const bars = Array.from({ length: span }, (_, i) => {
@@ -34,7 +37,7 @@ function Overview({ books, days, goods, onStock, onExpense, onRemoveExpense }) {
   const max = niceMax(Math.max(...bars.map((b) => b.value)))
   const label = (date) => new Date(`${date}T12:00`).toLocaleDateString(lang === 'rw' ? 'en-GB' : lang, { day: 'numeric', month: 'numeric' })
 
-  const methods = ['MoMo', 'Cash', 'Card'].map((name) => ({ name, value: sum.sales.filter((s) => s.method === name).reduce((a, s) => a + s.qty * s.price, 0) }))
+  const methods = ['MoMo', 'Cash', 'Card', ...(has('credit') ? ['Ideni'] : [])].map((name) => ({ name, value: sum.sales.filter((s) => s.method === name).reduce((a, s) => a + s.qty * s.price, 0) }))
 
   return (
     <>
@@ -73,7 +76,7 @@ function Overview({ books, days, goods, onStock, onExpense, onRemoveExpense }) {
           <h3>{t('Uburyo bwo kwishyura')}</h3>
           {methods.map((m) => (
             <div className="p-share" key={m.name}>
-              <span>{m.name}</span>
+              <span>{t(m.name)}</span>
               <span>{money(m.value)}</span>
               <i><b style={{ width: `${sum.revenue ? (m.value / sum.revenue) * 100 : 0}%` }} /></i>
             </div>
@@ -111,6 +114,37 @@ function Overview({ books, days, goods, onStock, onExpense, onRemoveExpense }) {
               ))}
             </ul>
             {!low.length && <p className="muted">{t('Byose birahagije.')}</p>}
+          </section>
+        )}
+
+        {has('expiry') && (
+          <section className="p-card">
+            <h2>{t('Ibirangira vuba')}</h2>
+            <ul className="p-list">
+              {expiring.map((item) => (
+                <li key={item.id}>
+                  <span>{nameOf(item)}<small>{label(item.expires)}</small></span>
+                  <b className="p-tag warn">{t(item.expires < ahead(0) ? 'Byarangiye' : 'Mu minsi 30')}</b>
+                </li>
+              ))}
+            </ul>
+            {!expiring.length && <p className="muted">{t('Nta kintu kirimo.')}</p>}
+          </section>
+        )}
+
+        {has('credit') && (
+          <section className="p-card">
+            <h2>{t('Abagufitiye ideni')} <small>{money(owed.reduce((a, s) => a + s.qty * s.price, 0))}</small></h2>
+            <ul className="p-list">
+              {owed.map((s) => (
+                <li key={s.id}>
+                  <span>{s.customer}<small>{nameOf(s)} · {label(s.date)} · {money(s.qty * s.price)}</small></span>
+                  <small>{t('Yishyuye:')}</small>
+                  {['MoMo', 'Cash'].map((m) => <button type="button" className="btn" key={m} onClick={() => onPaid(s, m)}>{m}</button>)}
+                </li>
+              ))}
+            </ul>
+            {!owed.length && <p className="muted">{t('Nta kintu kirimo.')}</p>}
           </section>
         )}
       </div>

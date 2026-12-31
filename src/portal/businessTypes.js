@@ -1,11 +1,31 @@
-// Edit this file to add business types or change their questions.
-// Photos live in public/business/.
+// Add a business type by adding one entry here (plus its translations).
+// services: true = no stock is counted. auto = features always on. ask = features the owner is asked about.
+// A photo in public/business/<key>.webp replaces the icon.
 // Text is Kinyarwanda; English and French live in i18n/translations.js.
-export const businessTypes = {
-  shop: { image: 'shop.webp', name: 'Iduka', question: 'Ucuruza iki cyane?', options: ['Ibiribwa', 'Imyenda', "Ibikoresho by'ikoranabuhanga", 'Ibindi'] },
-  supermarket: { image: 'supermarket.webp', name: 'Supermarket', question: 'Ufite aho kwishyurira hangahe?', options: ['1', '2–4', '5+'] },
-  restaurant: { image: 'restaurant.webp', name: 'Resitora', question: 'Abakiriya bafata bate amafunguro?', options: ['Barira aho', 'Barayatwara', 'Bayagezwaho', 'Byose'] },
-  gym: { image: 'gym.webp', name: 'Gym', question: 'Abanyamuryango bishyura bate?', options: ['Buri munsi', 'Buri kwezi', 'Byombi'] },
-  driver: { image: 'driver.webp', name: 'Umushoferi', question: 'Utwara iki?', options: ['Moto', 'Imodoka', 'Bisi', 'Ikamyo'] },
-  other: { image: 'other.webp', name: 'Ibindi', question: 'Utanga iki?', options: ['Ibicuruzwa', 'Serivisi', 'Byombi'] },
+export const questions = {
+  cashiers: 'Ufite abakasha barenze umwe?',
+  credit: 'Ujya ugurisha ku ideni?',
+  tables: 'Abakiriya bicara ku meza?',
 }
+
+export const businessTypes = {
+  shop: { name: 'Iduka', ask: ['credit'] },
+  supermarket: { name: 'Supermarket', auto: ['expiry'], ask: ['cashiers'] },
+  pharmacy: { name: 'Farumasi', auto: ['expiry'] },
+  wholesaler: { name: 'Umuranguzi', ask: ['credit'] },
+  restaurant: { name: 'Resitora', ask: ['tables'] },
+  bar: { name: 'Bar / Café', ask: ['tables', 'credit'] },
+  bakery: { name: 'Boulangerie', auto: ['expiry'], ask: ['credit'] },
+  butchery: { name: 'Ibagiro', auto: ['expiry'], ask: ['credit'] },
+  boutique: { name: 'Imyenda', ask: ['credit'] },
+  electronics: { name: "Ibikoresho by'ikoranabuhanga", ask: ['credit'] },
+  hardware: { name: "Ibikoresho by'ubwubatsi", ask: ['credit'] },
+  stationery: { name: "Papeteri", ask: ['credit'] },
+  salon: { name: 'Salon', services: true, ask: ['cashiers'] },
+  garage: { name: 'Igaraje', services: true, ask: ['credit'] },
+  gym: { name: 'Gym', services: true },
+  driver: { name: 'Umushoferi', services: true },
+  other: { name: 'Ibindi', ask: ['credit'] },
+}
+
+export const featuresOf = (profile) => profile.features ?? businessTypes[profile.type]?.auto ?? []

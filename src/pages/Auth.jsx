@@ -31,7 +31,7 @@ function ReturnForm({ className, children }) {
       className={className}
       onSubmit={(event) => {
         event.preventDefault()
-        window.location.hash = '#/dashboard'
+        window.location.hash = load().path === 'api' ? '#/connect' : '#/dashboard'
       }}
     >
       {children}
@@ -40,7 +40,7 @@ function ReturnForm({ className, children }) {
 }
 
 function Auth({ signup }) {
-  const Form = signup ? SignupForm : load().type ? ReturnForm : DemoForm
+  const Form = signup ? SignupForm : load().path === 'api' || load().type ? ReturnForm : DemoForm
   const { t } = useLanguage()
   const title = signup ? 'Fungura konti' : 'Injira muri Randa'
   return (

@@ -3,7 +3,7 @@ import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
 import { money } from './books'
 
-function Stock({ books, goods, onAdd, onEdit, onRemove }) {
+function Stock({ books, goods, expiry, onAdd, onEdit, onRemove }) {
   const { t } = useLanguage()
   const [query, setQuery] = useState('')
   const nameOf = (i) => (i.sample ? t(i.name) : i.name)
@@ -18,7 +18,7 @@ function Stock({ books, goods, onAdd, onEdit, onRemove }) {
       {items.length ? (
         <table className="p-table">
           <thead>
-            <tr><th>{t('Izina')}</th><th>{t('Ikiguzi')}</th><th>{t('Igiciro')}</th><th>{t('Ibisigaye')}</th><th /></tr>
+            <tr><th>{t('Izina')}</th><th>{t('Ikiguzi')}</th><th>{t('Igiciro')}</th><th>{t('Ibisigaye')}</th>{expiry && <th>{t('Irangira')}</th>}<th /></tr>
           </thead>
           <tbody>
             {items.map((i) => (
@@ -27,6 +27,7 @@ function Stock({ books, goods, onAdd, onEdit, onRemove }) {
                 <td data-label={t('Ikiguzi')}>{money(i.cost)}</td>
                 <td className="p-amount">{money(i.price)}</td>
                 <td>{i.stock === null ? '—' : <span className={`p-tag ${i.stock <= 5 ? 'warn' : 'good'}`}>{i.stock}</span>}</td>
+                {expiry && <td data-label={t('Irangira')}>{i.expires || '—'}</td>}
                 <td className="p-row-actions">
                   <button type="button" className="p-icon" onClick={() => onEdit(i)} aria-label={`${t('Hindura')} ${nameOf(i)}`}><Icon name="edit" /></button>
                   <button type="button" className="p-icon" onClick={() => onRemove(i)} aria-label={`${t('Siba')} ${nameOf(i)}`}><Icon name="trash" /></button>
