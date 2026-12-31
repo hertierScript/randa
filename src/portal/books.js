@@ -63,7 +63,7 @@ export function sampleBooks(type, services, features) {
   )
   // A couple of recent sales that were delivered.
   if (has('delivery')) {
-    sales.slice(-2).forEach((sale, i) => Object.assign(sale, { customer: `0780 000 00${i}`, address: ['Kimironko', 'Remera'][i], plate: ['RA 001 A', 'RB 002 B'][i] }))
+    sales.slice(-2).forEach((sale, i) => Object.assign(sale, { customer: `0780 000 00${i}`, address: ['Kimironko', 'Remera'][i], vehicle: 'Moto', plate: ['RA 001 A', 'RB 002 B'][i] }))
   }
   return { sample: true, type: [type, ...features, 'v2'].join(), items, sales, expenses, staff }
 }

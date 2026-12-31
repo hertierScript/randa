@@ -23,7 +23,7 @@ function Sales({ books, days, onSale, onRemove }) {
             {rows.slice(0, 50).map((s) => (
               <tr key={s.id}>
                 <td>{date(s.date)}</td>
-                <td className="p-name">{s.sample ? t(s.name) : s.name}{(s.customer || s.cashier) && <small>{[s.customer, s.cashier].filter(Boolean).join(' · ')}</small>}{s.address && <small><Icon name="bike" /> {s.address} · {s.plate}</small>}</td>
+                <td className="p-name">{s.sample ? t(s.name) : s.name}{(s.customer || s.cashier) && <small>{[s.customer, s.cashier].filter(Boolean).join(' · ')}</small>}{s.address && <small><Icon name="bike" /> {[s.address, s.vehicle && t(s.vehicle), s.plate || s.rider].filter(Boolean).join(' · ')}</small>}</td>
                 <td data-label="×">{s.qty}</td>
                 <td><span className={s.method === 'Ideni' ? 'p-tag warn' : 'p-tag'}>{t(s.method)}</span></td>
                 <td className="p-amount">{money(s.qty * s.price)}</td>

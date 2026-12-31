@@ -19,12 +19,17 @@ import '../portal/portal.css'
 
 const periods = [[1, 'Uyu munsi'], [7, 'Iminsi 7'], [30, 'Iminsi 30']]
 
+// Bicycles have no plate, so their riders are identified by name.
+const vehicles = ['Igare', 'Moto', 'Imodoka', 'Ikamyo']
+
 function SaleFields({ items, left, nameOf, has, staff, plates }) {
   const { t } = useLanguage()
   const available = items.filter((i) => left(i) > 0)
   const [id, setId] = useState(available[0]?.id)
   const [qty, setQty] = useState(1)
   const [delivery, setDelivery] = useState(false)
+  const [vehicle, setVehicle] = useState('Moto')
+  const plated = vehicle !== 'Igare'
   const item = available.find((i) => i.id === id)
   if (!item) return <p>{t('Banza wongere ibicuruzwa mu bubiko.')}</p>
   return (
@@ -50,8 +55,20 @@ function SaleFields({ items, left, nameOf, has, staff, plates }) {
       {delivery && (
         <>
           <Input label="Aho bijya" name="address" pattern=".*\S.*" />
-          <Input label="Plaki y’umumotari" name="plate" pattern=".*\S.*" placeholder="RA 123 B" autoCapitalize="characters" list="plates" />
-          <datalist id="plates">{plates.map((p) => <option key={p} value={p} />)}</datalist>
+          <fieldset className="p-methods">
+            <legend>{t('Ijyanwa na')}</legend>
+            {vehicles.map((v) => (
+              <label key={v}><input type="radio" name="vehicle" value={v} checked={vehicle === v} onChange={() => setVehicle(v)} /><span>{t(v)}</span></label>
+            ))}
+          </fieldset>
+          {plated ? (
+            <>
+              <Input key="plate" label="Plaki" name="plate" pattern=".*\S.*" placeholder={vehicle === 'Moto' ? 'RA 123 B' : 'RAB 123 C'} autoCapitalize="characters" list="plates" />
+              <datalist id="plates">{plates.map((p) => <option key={p} value={p} />)}</datalist>
+            </>
+          ) : (
+            <Input key="rider" label="Izina ry’uyijyana" name="rider" pattern=".*\S.*" />
+          )}
           <PhoneField />
         </>
       )}
@@ -105,11 +122,11 @@ function Dashboard() {
     setToast(message)
   }
 
-  const addSale = ({ item: id, qty, method, customer = '', cashier, address, plate }) =>
+  const addSale = ({ item: id, qty, method, customer = '', cashier, address, vehicle, plate = '', rider = '' }) =>
     change((now) => {
       const item = now.items.find((i) => i.id === id)
       const sale = { id: newId(), date: day(), itemId: id, name: nameOf(item), qty: Number(qty), price: item.price, cost: item.cost, method, customer: customer.trim(), cashier }
-      if (address) Object.assign(sale, { address: address.trim(), plate: plate.trim().toUpperCase() })
+      if (address) Object.assign(sale, { address: address.trim(), vehicle, plate: plate.trim().toUpperCase(), rider: rider.trim() })
       return {
         sales: [...now.sales, sale],
         items: now.items.map((i) => (i.id === id && i.stock !== null ? { ...i, stock: i.stock - sale.qty } : i)),

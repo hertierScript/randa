@@ -133,7 +133,7 @@ export const translations = {
   "Buri kwezi": ["Monthly", "Par mois"],
   "Byombi": ["Both", "Les deux"],
   "Utwara iki?": ["What do you drive?", "Que conduisez-vous ?"],
-  "Moto": ["Moto", "Moto"],
+  "Moto": ["Motorbike", "Moto"],
   "Imodoka": ["Car", "Voiture"],
   "Bisi": ["Bus", "Bus"],
   "Ikamyo": ["Truck", "Camion"],
@@ -291,5 +291,8 @@ export const translations = {
   "Ku iduka": ["On-site", "Sur place"],
   "Kuyimugezaho": ["Delivery", "Livraison"],
   "Aho bijya": ["Deliver to", "Adresse de livraison"],
-  "Plaki y’umumotari": ["Rider plate number", "Plaque du motard"],
+  "Ijyanwa na": ["Delivered by", "Livré par"],
+  "Igare": ["Bicycle", "Vélo"],
+  "Plaki": ["Plate number", "Numéro de plaque"],
+  "Izina ry’uyijyana": ["Rider’s name", "Nom du livreur"],
 }
