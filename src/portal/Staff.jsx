@@ -17,7 +17,7 @@ function Staff({ books, days, onAdd, onRemove }) {
           setName('')
         }}
       >
-        <input className="p-search" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Izina ry'umukasha")} aria-label={t("Izina ry'umukasha")} />
+        <input className="p-search" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Izina')} aria-label={t('Izina')} />
         <button type="submit" className="btn btn-primary"><Icon name="plus" /> {t('Ongeraho')}</button>
       </form>
       <ul className="p-list">

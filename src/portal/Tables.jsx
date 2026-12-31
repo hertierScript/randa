@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
-import { money } from './books'
+import { freeStock, money } from './books'
 
 function Tables({ books, nameOf, onAdd, onDrop, onCount, onPay }) {
   const { t } = useLanguage()
@@ -11,9 +11,6 @@ function Tables({ books, nameOf, onAdd, onDrop, onCount, onPay }) {
   const itemOf = (id) => books.items.find((i) => i.id === id)
   const lines = (orders[open] ?? []).filter((l) => itemOf(l.itemId))
   const sumOf = (n) => (orders[n] ?? []).reduce((a, l) => a + (itemOf(l.itemId)?.price ?? 0) * l.qty, 0)
-  // Pieces already on an open order cannot be ordered again.
-  const left = (item) => item.stock === null ? Infinity : item.stock - Object.values(orders).flat().filter((l) => l.itemId === item.id).reduce((a, l) => a + l.qty, 0)
-
   return (
     <div className="p-grid">
       <section className="p-card">
@@ -35,7 +32,7 @@ function Tables({ books, nameOf, onAdd, onDrop, onCount, onPay }) {
         <h2>{t('Ameza')} {open}</h2>
         <div className="p-menu">
           {books.items.map((i) => (
-            <button type="button" className="btn" key={i.id} disabled={left(i) <= 0} onClick={() => onAdd(open, i.id)}>{nameOf(i)}</button>
+            <button type="button" className="btn" key={i.id} disabled={freeStock(books, i) <= 0} onClick={() => onAdd(open, i.id)}>{nameOf(i)}</button>
           ))}
         </div>
         <ul className="p-list">

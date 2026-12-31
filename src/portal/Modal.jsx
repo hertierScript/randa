@@ -14,7 +14,8 @@ function Modal({ title, submit, onSubmit, onClose, children }) {
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          onSubmit(Object.fromEntries(new FormData(event.currentTarget)))
+          const form = new FormData(event.currentTarget)
+          onSubmit(Object.fromEntries(form), form)
           onClose()
         }}
       >

@@ -7,6 +7,14 @@ export const day = (back = 0) => {
 
 export const money = (n) => `${n < 0 ? '−' : ''}RWF ${Math.abs(Math.round(n)).toLocaleString('en-US')}`
 
+// Pieces promised to open tables and deliveries but not yet paid for.
+export const reserved = (books, itemId) =>
+  [...Object.values(books.orders ?? {}).flat(), ...(books.deliveries ?? []).flatMap((d) => d.lines)]
+    .filter((l) => l.itemId === itemId)
+    .reduce((a, l) => a + l.qty, 0)
+
+export const freeStock = (books, item) => (item.stock === null ? Infinity : item.stock - reserved(books, item.id))
+
 export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
 // [name, buying cost, selling price, stock]. Names are translation keys.
@@ -38,7 +46,7 @@ export function sampleBooks(type, services, features) {
   const has = (key) => features.includes(key)
   const rows = catalog[type] || (services ? catalog.salon : catalog.other)
   const items = rows.map(([name, cost, price, stock], i) => ({ id: `item${i}`, name, cost, price, stock, expires: has('expiry') ? ahead([200, 18, 90, 6, 120][i % 5]) : '', sample: true }))
-  const staff = has('cashiers') ? [{ id: 'p1', name: 'Aline' }, { id: 'p2', name: 'Eric' }] : []
+  const staff = has('staff') ? [{ id: 'p1', name: 'Aline' }, { id: 'p2', name: 'Eric' }] : []
   const sales = []
   for (let back = 29; back >= 0; back--) {
     const count = 9 + ((back * 7) % 6)
@@ -52,7 +60,15 @@ export function sampleBooks(type, services, features) {
   const expenses = (spending[type] || spending.default).flatMap(([name, amount, every], i) =>
     Array.from({ length: Math.ceil(30 / every) }, (_, n) => ({ id: `e${i}-${n}`, date: day((n * every + i * 3 + 9) % 30), name, amount, sample: true })),
   )
-  return { sample: true, type: [type, ...features].join(), items, sales, expenses, staff }
+  const delivers = has('delivery')
+  const riders = delivers ? [{ id: 'r1', name: 'Jean' }, { id: 'r2', name: 'Claude' }] : []
+  const deliveries = delivers
+    ? [
+        { id: 'd1', customer: 'Client E', phone: '0780 000 000', address: 'Kimironko', rider: 'Jean', status: 'out', lines: [{ itemId: 'item0', qty: 2 }] },
+        { id: 'd2', customer: 'Client F', phone: '0780 000 001', address: 'Remera', rider: '', status: 'new', lines: [{ itemId: 'item1', qty: 1 }] },
+      ]
+    : []
+  return { sample: true, type: [type, ...features].join(), items, sales, expenses, staff, riders, deliveries }
 }
 
 export function totals(books, days) {

@@ -4,7 +4,7 @@ import Field from '../components/Field'
 import Icon from '../components/Icon'
 import PortalBar from '../portal/PortalBar'
 import TypeIcon from '../portal/TypeIcon'
-import { businessTypes, questions } from '../portal/businessTypes'
+import { businessTypes } from '../portal/businessTypes'
 import { load, save } from '../portal/store'
 import '../portal/portal.css'
 
@@ -28,17 +28,14 @@ function Choice({ icon, title, text, onClick }) {
 function Setup() {
   const { t } = useLanguage()
   const [data, setData] = useState({ path: '', type: '', business: '', system: '' })
-  const [answers, setAnswers] = useState({})
   const [step, setStep] = useState('path')
-  const type = businessTypes[data.type]
-  const asks = type?.ask ?? []
   const set = (key) => (event) => setData({ ...data, [key]: event.target.value })
 
-  const steps = data.path === 'api' ? ['path', 'name', 'developer'] : ['path', 'type', 'name', ...(!type || asks.length ? ['questions'] : [])]
+  const steps = data.path === 'api' ? ['path', 'name', 'developer'] : ['path', 'type', 'name']
 
-  function finish(extra) {
-    const features = data.path === 'erp' ? [...(type.auto ?? []), ...asks.filter((key) => extra.answers[key])] : []
-    const profile = { ...load(), ...data, features, developer: extra.developer }
+  function finish(developer) {
+    const profile = { ...load(), ...data, developer }
+    delete profile.features
     save(profile)
     window.location.hash = data.path === 'api' ? '#/connect' : '#/dashboard'
   }
@@ -46,8 +43,7 @@ function Setup() {
   function submitName(event) {
     event.preventDefault()
     if (data.path === 'api') setStep('developer')
-    else if (asks.length) setStep('questions')
-    else finish({ answers })
+    else finish()
   }
 
   return (
@@ -73,7 +69,7 @@ function Setup() {
               <h1>{t('Ukora ubuhe bucuruzi?')}</h1>
               <div className="types">
                 {Object.entries(businessTypes).map(([key, item]) => (
-                  <button type="button" key={key} className="choice type" aria-pressed={data.type === key} onClick={() => { setData({ ...data, type: key }); setAnswers({}); setStep('name') }}>
+                  <button type="button" key={key} className="choice type" aria-pressed={data.type === key} onClick={() => { setData({ ...data, type: key }); setStep('name') }}>
                     <TypeIcon type={key} />
                     {t(item.name)}
                   </button>
@@ -87,7 +83,7 @@ function Setup() {
               <h1>{t('Ubucuruzi bwawe')}</h1>
               <Field label="Izina ry'ubucuruzi" value={data.business} onChange={set('business')} required />
               {data.path === 'api' && <Field label="Sisitemu ukoresha" placeholder="Urugero: POS ya farumasi" value={data.system} onChange={set('system')} required />}
-              <button className="btn btn-primary" type="submit">{t('Komeza')}</button>
+              <button className="btn btn-primary" type="submit">{t(data.path === 'api' ? 'Komeza' : 'Fungura imbonerahamwe')}</button>
             </form>
           )}
 
@@ -95,24 +91,10 @@ function Setup() {
             <>
               <h1>{t('Ufite umu developer?')}</h1>
               <div className="paths">
-                <Choice icon="code" title="Yego" text="Mpa inyandiko n'urufunguzo rwo kugerageza" onClick={() => finish({ developer: true })} />
-                <Choice icon="user" title="Oya" text="Nkeneye ko itsinda ryanyu rimfasha" onClick={() => finish({ developer: false })} />
+                <Choice icon="code" title="Yego" text="Mpa inyandiko n'urufunguzo rwo kugerageza" onClick={() => finish(true)} />
+                <Choice icon="user" title="Oya" text="Nkeneye ko itsinda ryanyu rimfasha" onClick={() => finish(false)} />
               </div>
             </>
-          )}
-
-          {step === 'questions' && (
-            <form className="form" onSubmit={(event) => { event.preventDefault(); finish({ answers }) }}>
-              {asks.map((key) => (
-                <fieldset className="ask" key={key}>
-                  <legend>{t(questions[key])}</legend>
-                  {[[true, 'Yego'], [false, 'Oya']].map(([value, label]) => (
-                    <button type="button" key={label} className="choice" aria-pressed={answers[key] === value} onClick={() => setAnswers({ ...answers, [key]: value })}>{t(label)}</button>
-                  ))}
-                </fieldset>
-              ))}
-              <button className="btn btn-primary" type="submit" disabled={asks.some((key) => answers[key] === undefined)}>{t('Fungura imbonerahamwe')}</button>
-            </form>
           )}
 
           {step !== 'path' && (

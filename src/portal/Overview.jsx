@@ -37,7 +37,7 @@ function Overview({ books, days, goods, has, onPaid, onStock, onExpense, onRemov
   const max = niceMax(Math.max(...bars.map((b) => b.value)))
   const label = (date) => new Date(`${date}T12:00`).toLocaleDateString(lang === 'rw' ? 'en-GB' : lang, { day: 'numeric', month: 'numeric' })
 
-  const methods = ['MoMo', 'Cash', 'Card', ...(has('credit') ? ['Ideni'] : [])].map((name) => ({ name, value: sum.sales.filter((s) => s.method === name).reduce((a, s) => a + s.qty * s.price, 0) }))
+  const methods = ['MoMo', 'Cash', 'Card', 'Ideni'].map((name) => ({ name, value: sum.sales.filter((s) => s.method === name).reduce((a, s) => a + s.qty * s.price, 0) }))
 
   return (
     <>

@@ -1,31 +1,29 @@
 // Add a business type by adding one entry here (plus its translations).
-// services: true = no stock is counted. auto = features always on. ask = features the owner is asked about.
+// services: true = no stock is counted. Every type also gets credit sales, so it is not listed.
+// Owners are not asked about tools: each one is in the portal to use or ignore.
 // A photo in public/business/<key>.webp replaces the icon.
 // Text is Kinyarwanda; English and French live in i18n/translations.js.
-export const questions = {
-  cashiers: 'Ufite abakasha barenze umwe?',
-  credit: 'Ujya ugurisha ku ideni?',
-  tables: 'Abakiriya bicara ku meza?',
-}
+const goods = ['staff', 'delivery']
+const food = [...goods, 'expiry']
 
 export const businessTypes = {
-  shop: { name: 'Iduka', ask: ['credit'] },
-  supermarket: { name: 'Supermarket', auto: ['expiry'], ask: ['cashiers'] },
-  pharmacy: { name: 'Farumasi', auto: ['expiry'] },
-  wholesaler: { name: 'Umuranguzi', ask: ['credit'] },
-  restaurant: { name: 'Resitora', ask: ['tables'] },
-  bar: { name: 'Bar / Café', ask: ['tables', 'credit'] },
-  bakery: { name: 'Boulangerie', auto: ['expiry'], ask: ['credit'] },
-  butchery: { name: 'Ibagiro', auto: ['expiry'], ask: ['credit'] },
-  boutique: { name: 'Imyenda', ask: ['credit'] },
-  electronics: { name: "Ibikoresho by'ikoranabuhanga", ask: ['credit'] },
-  hardware: { name: "Ibikoresho by'ubwubatsi", ask: ['credit'] },
-  stationery: { name: "Papeteri", ask: ['credit'] },
-  salon: { name: 'Salon', services: true, ask: ['cashiers'] },
-  garage: { name: 'Igaraje', services: true, ask: ['credit'] },
-  gym: { name: 'Gym', services: true },
-  driver: { name: 'Umushoferi', services: true },
-  other: { name: 'Ibindi', ask: ['credit'] },
+  shop: { name: 'Iduka', tools: food },
+  supermarket: { name: 'Supermarket', tools: food },
+  pharmacy: { name: 'Farumasi', tools: food },
+  wholesaler: { name: 'Umuranguzi', tools: food },
+  restaurant: { name: 'Resitora', tools: [...food, 'tables'] },
+  bar: { name: 'Bar / Café', tools: [...food, 'tables'] },
+  bakery: { name: 'Boulangerie', tools: food },
+  butchery: { name: 'Ibagiro', tools: food },
+  boutique: { name: 'Imyenda', tools: goods },
+  electronics: { name: "Ibikoresho by'ikoranabuhanga", tools: goods },
+  hardware: { name: "Ibikoresho by'ubwubatsi", tools: goods },
+  stationery: { name: 'Papeteri', tools: goods },
+  salon: { name: 'Salon', services: true, tools: ['staff'] },
+  garage: { name: 'Igaraje', services: true, tools: ['staff'] },
+  gym: { name: 'Gym', services: true, tools: ['staff'] },
+  driver: { name: 'Umushoferi', services: true, tools: [] },
+  other: { name: 'Ibindi', tools: food },
 }
 
-export const featuresOf = (profile) => profile.features ?? businessTypes[profile.type]?.auto ?? []
+export const toolsOf = (type) => ['credit', ...businessTypes[type].tools]
