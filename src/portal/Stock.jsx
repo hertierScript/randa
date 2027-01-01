@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
 import { money } from './books'
+import { amountText } from './units'
 
 function Stock({ books, goods, expiry, onAdd, onEdit, onRemove }) {
   const { t } = useLanguage()
@@ -23,10 +24,10 @@ function Stock({ books, goods, expiry, onAdd, onEdit, onRemove }) {
           <tbody>
             {items.map((i) => (
               <tr key={i.id}>
-                <td className="p-name">{nameOf(i)}</td>
+                <td className="p-name">{nameOf(i)}{i.packs?.length > 0 && <small>{i.packs.map((p) => `${amountText(p.size, i.unit)}: ${money(p.price)}`).join(' · ')}</small>}</td>
                 <td data-label={t('Ikiguzi')}>{money(i.cost)}</td>
-                <td className="p-amount">{money(i.price)}</td>
-                <td>{i.stock === null ? '—' : <span className={`p-tag ${i.stock <= 5 ? 'warn' : 'good'}`}>{i.stock}</span>}</td>
+                <td className="p-amount">{money(i.price)}{i.unit && i.unit !== 'pc' && ` / ${i.unit}`}</td>
+                <td>{i.stock === null ? '—' : <span className={`p-tag ${i.stock <= 5 ? 'warn' : 'good'}`}>{amountText(i.stock, i.unit)}</span>}</td>
                 {expiry && <td data-label={t('Irangira')}>{i.expires || '—'}</td>}
                 <td className="p-row-actions">
                   <button type="button" className="p-icon" onClick={() => onEdit(i)} aria-label={`${t('Hindura')} ${nameOf(i)}`}><Icon name="edit" /></button>

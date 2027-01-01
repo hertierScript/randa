@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
 import { freeStock, money } from './books'
+import { amountText } from './units'
 
 function Tables({ books, nameOf, onAdd, onDrop, onCount, onPay }) {
   const { t } = useLanguage()
@@ -32,13 +33,13 @@ function Tables({ books, nameOf, onAdd, onDrop, onCount, onPay }) {
         <h2>{t('Ameza')} {open}</h2>
         <div className="p-menu">
           {books.items.map((i) => (
-            <button type="button" className="btn" key={i.id} disabled={freeStock(books, i) <= 0} onClick={() => onAdd(open, i.id)}>{nameOf(i)}</button>
+            <button type="button" className="btn" key={i.id} disabled={freeStock(books, i) < 1} onClick={() => onAdd(open, i.id)}>{nameOf(i)}</button>
           ))}
         </div>
         <ul className="p-list">
           {lines.map((l) => (
             <li key={l.itemId}>
-              <span>{l.qty} × {nameOf(itemOf(l.itemId))}</span>
+              <span>{amountText(l.qty, itemOf(l.itemId).unit)} × {nameOf(itemOf(l.itemId))}</span>
               <b>{money(itemOf(l.itemId).price * l.qty)}</b>
               <button type="button" className="p-icon" onClick={() => onDrop(open, l.itemId)} aria-label={`${t('Siba')} ${nameOf(itemOf(l.itemId))}`}><Icon name="trash" /></button>
             </li>

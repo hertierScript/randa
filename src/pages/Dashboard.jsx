@@ -7,6 +7,8 @@ import { useLanguage } from '../i18n/context'
 import { ahead, day, freeStock, money, newId, sampleBooks } from '../portal/books'
 import { businessTypes, toolsOf } from '../portal/businessTypes'
 import PhoneField from '../portal/PhoneField'
+import ItemFields from '../portal/ItemFields'
+import { amountText, round } from '../portal/units'
 import PayFields from '../portal/PayFields'
 import Staff from '../portal/Staff'
 import Tables from '../portal/Tables'
@@ -27,22 +29,50 @@ function SaleFields({ items, left, nameOf, has, staff, plates }) {
   const available = items.filter((i) => left(i) > 0)
   const [id, setId] = useState(available[0]?.id)
   const [qty, setQty] = useState(1)
+  const [size, setSize] = useState(0) // 0 = loose, otherwise the size of the chosen pack
   const [delivery, setDelivery] = useState(false)
   const [vehicle, setVehicle] = useState('Moto')
   const plated = vehicle !== 'Igare'
   const item = available.find((i) => i.id === id)
   if (!item) return <p>{t('Banza wongere ibicuruzwa mu bubiko.')}</p>
+  const unit = item.unit ?? 'pc'
+  const packs = item.packs ?? []
+  const pack = packs.find((p) => p.size === size)
+  const free = left(item)
+  const loose = unit !== 'pc' && !pack
+  const max = item.stock === null ? undefined : pack ? Math.floor(round(free / pack.size)) : free
+  const total = (pack ? pack.price : item.price) * (Number(qty) || 0)
+  const priceOf = (i) => `${money(i.price)}${i.unit && i.unit !== 'pc' ? ` / ${i.unit}` : ''}`
   return (
     <>
       <label className="field">
         <span>{t('Izina')}</span>
-        <select name="item" value={id} onChange={(e) => setId(e.target.value)}>
-          {available.map((i) => <option key={i.id} value={i.id}>{nameOf(i)} — {money(i.price)}</option>)}
+        <select name="item" value={id} onChange={(e) => { setId(e.target.value); setSize(0); setQty(1) }}>
+          {available.map((i) => <option key={i.id} value={i.id}>{nameOf(i)} — {priceOf(i)}</option>)}
         </select>
       </label>
+      {packs.length > 0 && (
+        <fieldset className="p-methods">
+          <legend>{t('Uko agishaka')}</legend>
+          <label><input type="radio" name="pack" value="0" checked={!pack} onChange={() => { setSize(0); setQty(1) }} /><span>{t('Gipimwa')}</span></label>
+          {packs.map((p) => (
+            <label key={p.size}>
+              <input type="radio" name="pack" value={p.size} checked={size === p.size} disabled={p.size > free} onChange={() => { setSize(p.size); setQty(1) }} />
+              <span>{amountText(p.size, unit)}<small>{money(p.price)}</small></span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {loose && (
+        <div className="p-quick">
+          {[0.25, 0.5, 1, 1.5, 2, 5].map((n) => (
+            <button type="button" className="btn" key={n} aria-pressed={Number(qty) === n} disabled={n > free} onClick={() => setQty(n)}>{amountText(n, unit)}</button>
+          ))}
+        </div>
+      )}
       <label className="field">
-        <span>{t('Umubare')}</span>
-        <input name="qty" type="number" min="1" step="1" max={item.stock === null ? undefined : left(item)} value={qty} onChange={(e) => setQty(e.target.value)} required />
+        <span>{t('Umubare')}{loose && ` (${unit})`}</span>
+        <input name="qty" type="number" inputMode="decimal" min={loose ? '0.001' : '1'} step={loose ? '0.001' : '1'} max={max} value={qty} onChange={(e) => setQty(e.target.value)} required />
       </label>
       {has('delivery') && (
         <fieldset className="p-methods">
@@ -73,7 +103,7 @@ function SaleFields({ items, left, nameOf, has, staff, plates }) {
         </>
       )}
       <PayFields has={has} staff={staff} askPhone={!delivery} />
-      <p className="p-total"><span>{t('Yose hamwe')}</span><strong>{money(item.price * (Number(qty) || 0))}</strong></p>
+      <p className="p-total"><span>{t('Yose hamwe')}</span><strong>{money(total)}</strong></p>
     </>
   )
 }
@@ -98,7 +128,7 @@ function Dashboard() {
   const features = toolsOf(type)
   const has = (key) => features.includes(key)
   const [books, setBooks] = useState(() =>
-    profile.books && !(profile.books.sample && profile.books.type !== [type, ...features, 'v2'].join())
+    profile.books && !(profile.books.sample && profile.books.type !== [type, ...features, 'v3'].join())
       ? profile.books
       : sampleBooks(type, !goods, features),
   )
@@ -122,14 +152,15 @@ function Dashboard() {
     setToast(message)
   }
 
-  const addSale = ({ item: id, qty, method, customer = '', cashier, address, vehicle, plate = '', rider = '' }) =>
+  const addSale = ({ item: id, qty, pack, method, customer = '', cashier, address, vehicle, plate = '', rider = '' }) =>
     change((now) => {
       const item = now.items.find((i) => i.id === id)
-      const sale = { id: newId(), date: day(), itemId: id, name: nameOf(item), qty: Number(qty), price: item.price, cost: item.cost, method, customer: customer.trim(), cashier }
+      const chosen = (item.packs ?? []).find((p) => p.size === Number(pack))
+      const sale = { id: newId(), date: day(), itemId: id, name: nameOf(item), unit: item.unit, pack: chosen?.size, qty: round(Number(qty) * (chosen?.size ?? 1)), price: chosen ? chosen.price / chosen.size : item.price, cost: item.cost, method, customer: customer.trim(), cashier }
       if (address) Object.assign(sale, { address: address.trim(), vehicle, plate: plate.trim().toUpperCase(), rider: rider.trim() })
       return {
         sales: [...now.sales, sale],
-        items: now.items.map((i) => (i.id === id && i.stock !== null ? { ...i, stock: i.stock - sale.qty } : i)),
+        items: now.items.map((i) => (i.id === id && i.stock !== null ? { ...i, stock: round(i.stock - sale.qty) } : i)),
       }
     }, 'Igurisha ryanditswe')
 
@@ -138,7 +169,7 @@ function Dashboard() {
     if (!window.confirm(t('Urashaka gusiba?'))) return
     change((now) => ({
       sales: now.sales.filter((s) => s.id !== sale.id),
-      items: now.items.map((i) => (i.id === sale.itemId && i.stock !== null ? { ...i, stock: i.stock + sale.qty } : i)),
+      items: now.items.map((i) => (i.id === sale.itemId && i.stock !== null ? { ...i, stock: round(i.stock + sale.qty) } : i)),
     }), 'Byasibwe')
   }
 
@@ -146,7 +177,7 @@ function Dashboard() {
     if (window.confirm(t('Urashaka gusiba?'))) change((now) => ({ [key]: now[key].filter((r) => r.id !== row.id) }), 'Byasibwe')
   }
 
-  const saveItem = (values) => {
+  const saveItem = (values, form) => {
     const item = {
       id: modal.item?.id ?? newId(),
       name: values.name.trim(),
@@ -154,7 +185,11 @@ function Dashboard() {
       price: Number(values.price),
       stock: values.stock === undefined || values.stock === '' ? null : Number(values.stock),
       expires: values.expires ?? '',
+      unit: values.unit ?? 'pc',
     }
+    // One pack per size; the form only has pack fields for kg and litres.
+    const prices = form.getAll('packPrice')
+    item.packs = [...new Map(form.getAll('packSize').map((size, i) => [Number(size), { size: Number(size), price: Number(prices[i]) }])).values()]
     change((now) => ({
       items: modal.item ? now.items.map((i) => (i.id === item.id ? item : i)) : [...now.items, item],
     }), 'Byabitswe')
@@ -183,13 +218,13 @@ function Dashboard() {
       const lines = now.orders[modal.table].filter((l) => now.items.some((i) => i.id === l.itemId))
       const sales = lines.map((l) => {
         const item = now.items.find((i) => i.id === l.itemId)
-        return { id: newId(), date: day(), itemId: item.id, name: nameOf(item), qty: l.qty, price: item.price, cost: item.cost, method, customer: customer.trim(), cashier }
+        return { id: newId(), date: day(), itemId: item.id, name: nameOf(item), unit: item.unit, qty: l.qty, price: item.price, cost: item.cost, method, customer: customer.trim(), cashier }
       })
       return {
         sales: [...now.sales, ...sales],
         items: now.items.map((i) => {
           const line = lines.find((l) => l.itemId === i.id)
-          return line && i.stock !== null ? { ...i, stock: Math.max(0, i.stock - line.qty) } : i
+          return line && i.stock !== null ? { ...i, stock: Math.max(0, round(i.stock - line.qty)) } : i
         }),
         orders: { ...now.orders, [modal.table]: [] },
       }
@@ -197,7 +232,7 @@ function Dashboard() {
 
   const startFresh = () => {
     if (window.confirm(t("Urashaka gusiba ingero zose ugatangira ibyawe?"))) {
-      setBooks({ sample: false, type: [type, ...features, 'v2'].join(), items: [], sales: [], expenses: [], staff: [] })
+      setBooks({ sample: false, type: [type, ...features, 'v3'].join(), items: [], sales: [], expenses: [], staff: [] })
       setView('stock')
     }
   }
@@ -276,9 +311,7 @@ function Dashboard() {
       {modal?.kind === 'item' && (
         <Modal title={modal.item ? 'Hindura' : goods ? 'Igicuruzwa gishya' : 'Serivisi nshya'} submit="Bika" onSubmit={saveItem} onClose={() => setModal(null)}>
           <Input label="Izina" name="name" pattern=".*\S.*" defaultValue={modal.item ? nameOf(modal.item) : ''} />
-          <Input label="Ikiguzi" name="cost" {...amount} defaultValue={modal.item?.cost ?? (goods ? '' : 0)} />
-          <Input label="Igiciro" name="price" {...amount} defaultValue={modal.item?.price ?? ''} />
-          {goods && <Input label="Ibisigaye" name="stock" {...amount} required={false} defaultValue={modal.item?.stock ?? ''} />}
+          <ItemFields item={modal.item} goods={goods} />
           {has('expiry') && <Input label="Itariki izarangiriraho" name="expires" type="date" required={false} min={modal.item ? undefined : ahead(0)} defaultValue={modal.item?.expires ?? ''} />}
         </Modal>
       )}

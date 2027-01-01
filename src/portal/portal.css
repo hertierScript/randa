@@ -192,3 +192,13 @@
 .p-table small .icon { width: 14px; height: 14px; vertical-align: -2px; }
 .p-modal { max-height: calc(100svh - 24px); overflow-y: auto; }
 .p-modal form > button[type='submit'] { position: sticky; bottom: 0; }
+.p-methods span small { display: block; font-weight: 400; font-size: 12px; }
+.p-methods input:disabled + span { opacity: 0.4; cursor: not-allowed; }
+.p-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.portal .p-quick .btn { padding: 8px 12px; }
+.portal .p-quick [aria-pressed='true'] { border-color: var(--p-blue); color: var(--p-blue); box-shadow: 0 0 0 1px var(--p-blue); }
+.p-packs { display: grid; gap: 8px; }
+.p-packs p { font-size: 14px; font-weight: 700; }
+.p-packs small { display: block; font-weight: 400; color: var(--p-muted); }
+.p-pack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.p-pack input { min-width: 0; padding: 10px 12px; border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); color: var(--p-text); font: inherit; font-size: 16px; }

@@ -1,6 +1,7 @@
 import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
 import { ahead, day, money, totals } from './books'
+import { amountText } from './units'
 
 function Stat({ label, value, icon, tone, note }) {
   return (
@@ -110,7 +111,7 @@ function Overview({ books, days, goods, has, onPaid, onStock, onExpense, onRemov
             </div>
             <ul className="p-list">
               {low.map((i) => (
-                <li key={i.id}><span>{i.sample ? t(i.name) : i.name}</span><b className="p-tag warn">{i.stock}</b></li>
+                <li key={i.id}><span>{i.sample ? t(i.name) : i.name}</span><b className="p-tag warn">{amountText(i.stock, i.unit)}</b></li>
               ))}
             </ul>
             {!low.length && <p className="muted">{t('Byose birahagije.')}</p>}

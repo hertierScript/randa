@@ -1,6 +1,7 @@
 import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
 import { money, totals } from './books'
+import { soldText } from './units'
 
 function Sales({ books, days, onSale, onRemove }) {
   const { t, lang } = useLanguage()
@@ -24,7 +25,7 @@ function Sales({ books, days, onSale, onRemove }) {
               <tr key={s.id}>
                 <td>{date(s.date)}</td>
                 <td className="p-name">{s.sample ? t(s.name) : s.name}{(s.customer || s.cashier) && <small>{[s.customer, s.cashier].filter(Boolean).join(' · ')}</small>}{s.address && <small><Icon name="bike" /> {[s.address, s.vehicle && t(s.vehicle), s.plate || s.rider].filter(Boolean).join(' · ')}</small>}</td>
-                <td data-label="×">{s.qty}</td>
+                <td data-label={t('Umubare')}>{soldText(s)}</td>
                 <td><span className={s.method === 'Ideni' ? 'p-tag warn' : 'p-tag'}>{t(s.method)}</span></td>
                 <td className="p-amount">{money(s.qty * s.price)}</td>
                 <td><button type="button" className="p-icon" onClick={() => onRemove(s)} aria-label={`${t('Siba')} ${s.name}`}><Icon name="trash" /></button></td>
