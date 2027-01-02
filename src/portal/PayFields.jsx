@@ -20,7 +20,7 @@ function PayFields({ has, staff, askPhone = true }) {
       {has('staff') && staff.length > 0 && (
         <label className="field">
           <span>{t('Ugurishije')}</span>
-          <select name="cashier">{staff.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}</select>
+          <select name="cashier" required defaultValue=""><option value="" disabled>{t('Hitamo umukozi')}</option>{staff.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}</select>
         </label>
       )}
     </>

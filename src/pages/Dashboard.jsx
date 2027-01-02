@@ -20,6 +20,7 @@ import { netPay } from '../portal/pay'
 import { useToday } from '../portal/useToday'
 import Tables from '../portal/Tables'
 import Modal from '../portal/Modal'
+import ProductPicker from '../portal/ProductPicker'
 import Overview from '../portal/Overview'
 import Sales from '../portal/Sales'
 import Stock from '../portal/Stock'
@@ -31,33 +32,33 @@ const periods = [[1, 'Uyu munsi'], [7, 'Iminsi 7'], [30, 'Iminsi 30']]
 // Bicycles have no plate, so their riders are identified by name.
 const vehicles = ['Igare', 'Moto', 'Imodoka', 'Ikamyo']
 
-function SaleFields({ items, left, nameOf, has, staff, plates }) {
+function SaleFields({ items, left, nameOf, goods, has, staff, plates }) {
   const { t } = useLanguage()
-  const available = items.filter((i) => left(i) > 0)
-  const [id, setId] = useState(available[0]?.id)
-  const [qty, setQty] = useState(1)
+  const [id, setId] = useState(null)
+  const [qty, setQty] = useState('')
   const [size, setSize] = useState(0) // 0 = loose, otherwise the size of the chosen pack
   const [delivery, setDelivery] = useState(false)
   const [vehicle, setVehicle] = useState('Moto')
   const plated = vehicle !== 'Igare'
-  const item = available.find((i) => i.id === id)
-  if (!item) return <p>{t('Banza wongere ibicuruzwa mu bubiko.')}</p>
-  const unit = item.unit ?? 'pc'
-  const packs = item.packs ?? []
+  if (!items.some((i) => left(i) > 0)) return <p>{t('Banza wongere ibicuruzwa mu bubiko.')}</p>
+  const item = items.find((i) => i.id === id)
+  const unit = item?.unit ?? 'pc'
+  const packs = item?.packs ?? []
   const pack = packs.find((p) => p.size === size)
-  const free = left(item)
+  const free = item ? left(item) : 0
   const loose = unit !== 'pc' && !pack
-  const max = item.stock === null ? undefined : pack ? Math.floor(round(free / pack.size)) : free
-  const total = (pack ? pack.price : item.price) * (Number(qty) || 0)
-  const priceOf = (i) => `${money(i.price)}${i.unit && i.unit !== 'pc' ? ` / ${i.unit}` : ''}`
+  const max = !item || item.stock === null ? undefined : pack ? Math.floor(round(free / pack.size)) : free
+  const total = item ? (pack ? pack.price : item.price) * (Number(qty) || 0) : 0
+  // One piece is the usual sale; a weight or volume has to be said.
+  const pick = (next) => {
+    const chosen = items.find((i) => i.id === next)
+    setId(next)
+    setSize(0)
+    setQty(chosen && (chosen.unit ?? 'pc') === 'pc' ? 1 : '')
+  }
   return (
     <>
-      <label className="field">
-        <span>{t('Izina')}</span>
-        <select name="item" value={id} onChange={(e) => { setId(e.target.value); setSize(0); setQty(1) }}>
-          {available.map((i) => <option key={i.id} value={i.id}>{nameOf(i)} — {priceOf(i)}</option>)}
-        </select>
-      </label>
+      <ProductPicker items={items} left={left} nameOf={nameOf} goods={goods} value={id} onPick={pick} />
       {packs.length > 0 && (
         <fieldset className="p-methods">
           <legend>{t('Uko agishaka')}</legend>
@@ -79,7 +80,7 @@ function SaleFields({ items, left, nameOf, has, staff, plates }) {
       )}
       <label className="field">
         <span>{t('Umubare')}{loose && ` (${unit})`}</span>
-        <input name="qty" type="number" inputMode="decimal" min={loose ? '0.001' : '1'} step={loose ? '0.001' : '1'} max={max} value={qty} onChange={(e) => setQty(e.target.value)} required />
+        <input name="qty" type="number" inputMode="decimal" min={loose ? '0.001' : '1'} step={loose ? '0.001' : '1'} max={max} value={qty} placeholder={t(loose ? 'Urugero: 1.5' : 'Urugero: 2')} onChange={(e) => setQty(e.target.value)} required />
       </label>
       {has('delivery') && (
         <fieldset className="p-methods">
@@ -91,7 +92,7 @@ function SaleFields({ items, left, nameOf, has, staff, plates }) {
       )}
       {delivery && (
         <>
-          <Input label="Aho bijya" name="address" pattern=".*\S.*" />
+          <Input label="Aho bijya" name="address" pattern=".*\S.*" placeholder={t('Urugero: Kacyiru, KG 7 Ave')} />
           <fieldset className="p-methods">
             <legend>{t('Ijyanwa na')}</legend>
             {vehicles.map((v) => (
@@ -104,13 +105,13 @@ function SaleFields({ items, left, nameOf, has, staff, plates }) {
               <datalist id="plates">{plates.map((p) => <option key={p} value={p} />)}</datalist>
             </>
           ) : (
-            <Input key="rider" label="Izina ry’uyijyana" name="rider" pattern=".*\S.*" />
+            <Input key="rider" label="Izina ry’uyijyana" name="rider" pattern=".*\S.*" placeholder={t('Urugero: Eric')} />
           )}
           <PhoneField />
         </>
       )}
       <PayFields has={has} staff={staff} askPhone={!delivery} />
-      <p className="p-total"><span>{t('Yose hamwe')}</span><strong>{money(total)}</strong></p>
+      <p className="p-total"><span>{t('Yose hamwe')}</span><strong>{total ? money(total) : '—'}</strong></p>
     </>
   )
 }
@@ -365,7 +366,7 @@ function Dashboard() {
 
       {modal?.kind === 'sale' && (
         <Modal title="Igurisha rishya" submit={books.items.some((i) => freeStock(books, i) > 0) ? 'Bika' : null} onSubmit={addSale} onClose={() => setModal(null)}>
-          <SaleFields items={books.items} left={(i) => freeStock(books, i)} nameOf={nameOf} has={has} staff={books.staff ?? []} plates={[...new Set(books.sales.map((x) => x.plate).filter(Boolean))]} />
+          <SaleFields items={books.items} left={(i) => freeStock(books, i)} nameOf={nameOf} goods={goods} has={has} staff={books.staff ?? []} plates={[...new Set(books.sales.map((x) => x.plate).filter(Boolean))]} />
         </Modal>
       )}
       {modal?.kind === 'pay' && (

@@ -1,6 +1,7 @@
 const paths = {
   arrow: 'M7 17L17 7M7 7h10v10',
   down: 'M12 5v14M6 13l6 6 6-6',
+  chevron: 'M6 9l6 6 6-6',
   right: 'M5 12h14M13 6l6 6-6 6',
   left: 'M19 12H5M11 6l-6 6 6 6',
   chart: 'M4 4v16h16M9 16v-5M13 16V8M17 16v-7',
