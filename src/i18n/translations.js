@@ -362,4 +362,5 @@ export const translations = {
   "Birangira uyu munsi": ["Expires today", "Expire aujourd’hui"],
   "Birangira ejo": ["Expires tomorrow", "Expire demain"],
   "Iminsi isigaye:": ["Days left:", "Jours restants :"],
+  "Reba byose": ["View all", "Voir tout"],
 }

@@ -220,3 +220,5 @@
 .p-tag.bad { background: color-mix(in srgb, var(--p-bad) 14%, transparent); color: var(--p-bad); }
 .p-date { display: block; margin-top: 2px; color: var(--p-muted); font-size: 12px; }
 @media (max-width: 640px) { .p-date { display: inline; margin-left: 6px; } }
+.p-more { display: block; margin-top: 10px; }
+.p-modal .p-head:first-child { position: sticky; top: -22px; z-index: 1; margin-top: -22px; padding-block: 22px 4px; background: var(--p-card); }
