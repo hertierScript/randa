@@ -267,7 +267,6 @@ export const translations = {
   "Irangira": ["Expires", "Expire"],
   "Ibirangira vuba": ["Expiring soon", "Expirent bientôt"],
   "Byarangiye": ["Expired", "Expiré"],
-  "Mu minsi 30": ["Within 30 days", "Sous 30 jours"],
   "Abagufitiye ideni": ["Who owes you", "Qui vous doit"],
   "Yishyuye:": ["Paid by:", "Payé par :"],
   "Vitamini C": ["Vitamin C", "Vitamine C"],
@@ -360,4 +359,7 @@ export const translations = {
   "iminsi": ["days", "jours"],
   "Ishyura umushahara": ["Pay salary", "Payer le salaire"],
   "Hari undi mukozi ufite aya mazina.": ["Another worker already has this name.", "Un autre employé porte déjà ce nom."],
+  "Birangira uyu munsi": ["Expires today", "Expire aujourd’hui"],
+  "Birangira ejo": ["Expires tomorrow", "Expire demain"],
+  "Iminsi isigaye:": ["Days left:", "Jours restants :"],
 }

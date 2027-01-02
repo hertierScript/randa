@@ -2,6 +2,7 @@ import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
 import { ahead, day, money, totals } from './books'
 import { amountText } from './units'
+import ExpiryTag from './ExpiryTag'
 
 function Stat({ label, value, icon, tone, note }) {
   return (
@@ -125,7 +126,7 @@ function Overview({ books, days, goods, has, onPaid, onStock, onExpense, onRemov
               {expiring.map((item) => (
                 <li key={item.id}>
                   <span>{nameOf(item)}<small>{label(item.expires)}</small></span>
-                  <b className="p-tag warn">{t(item.expires < ahead(0) ? 'Byarangiye' : 'Mu minsi 30')}</b>
+                  <ExpiryTag date={item.expires} />
                 </li>
               ))}
             </ul>

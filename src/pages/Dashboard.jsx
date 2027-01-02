@@ -17,6 +17,7 @@ import StaffFields from '../portal/StaffFields'
 import Payroll from '../portal/Payroll'
 import SalaryFields from '../portal/SalaryFields'
 import { netPay } from '../portal/pay'
+import { useToday } from '../portal/useToday'
 import Tables from '../portal/Tables'
 import Modal from '../portal/Modal'
 import Overview from '../portal/Overview'
@@ -129,6 +130,7 @@ const amount = { type: 'number', min: '0', step: '1', inputMode: 'numeric' }
 function Dashboard() {
   const { t } = useLanguage()
   const [profile] = useState(load)
+  useToday() // expiry countdowns and "today" figures move on at midnight
   const type = businessTypes[profile.type] ? profile.type : 'shop'
   const goods = !businessTypes[type].services
   const features = toolsOf(type)

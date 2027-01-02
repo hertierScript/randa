@@ -3,6 +3,7 @@ import Icon from '../components/Icon'
 import { useLanguage } from '../i18n/context'
 import { money } from './books'
 import { amountText } from './units'
+import ExpiryTag from './ExpiryTag'
 
 function Stock({ books, goods, expiry, onAdd, onEdit, onRemove }) {
   const { t } = useLanguage()
@@ -28,7 +29,7 @@ function Stock({ books, goods, expiry, onAdd, onEdit, onRemove }) {
                 <td data-label={t('Ikiguzi')}>{money(i.cost)}</td>
                 <td className="p-amount">{money(i.price)}{i.unit && i.unit !== 'pc' && ` / ${i.unit}`}</td>
                 <td>{i.stock === null ? '—' : <span className={`p-tag ${i.stock <= 5 ? 'warn' : 'good'}`}>{amountText(i.stock, i.unit)}</span>}</td>
-                {expiry && <td data-label={t('Irangira')}>{i.expires || '—'}</td>}
+                {expiry && <td data-label={t('Irangira')}>{i.expires ? <><ExpiryTag date={i.expires} /><small className="p-date">{i.expires}</small></> : '—'}</td>}
                 <td className="p-row-actions">
                   <button type="button" className="p-icon" onClick={() => onEdit(i)} aria-label={`${t('Hindura')} ${nameOf(i)}`}><Icon name="edit" /></button>
                   <button type="button" className="p-icon" onClick={() => onRemove(i)} aria-label={`${t('Siba')} ${nameOf(i)}`}><Icon name="trash" /></button>
