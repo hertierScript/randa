@@ -49,7 +49,12 @@ export function sampleBooks(type, services, features) {
   const has = (key) => features.includes(key)
   const rows = catalog[type] || (services ? catalog.salon : catalog.other)
   const items = rows.map(([name, cost, price, stock, unit = 'pc', packs = []], i) => ({ id: `item${i}`, name, cost, price, stock, unit, packs: packs.map(([size, value]) => ({ size, price: value })), expires: has('expiry') ? ahead([200, 18, 90, 6, 120][i % 5]) : '', sample: true }))
-  const staff = has('staff') ? [{ id: 'p1', name: 'Aline' }, { id: 'p2', name: 'Eric' }] : []
+  const staff = has('staff')
+    ? [
+        { id: 'p1', name: 'Aline', phone: '0780 000 010', role: '', payType: 'month', salary: 80000, payBy: 'MoMo', sample: true },
+        { id: 'p2', name: 'Eric', phone: '0780 000 011', role: '', payType: 'day', salary: 3000, payBy: 'Cash', sample: true },
+      ]
+    : []
   const sales = []
   for (let back = 29; back >= 0; back--) {
     const count = 9 + ((back * 7) % 6)
@@ -69,7 +74,7 @@ export function sampleBooks(type, services, features) {
   if (has('delivery')) {
     sales.slice(-2).forEach((sale, i) => Object.assign(sale, { customer: `0780 000 00${i}`, address: ['Kimironko', 'Remera'][i], vehicle: 'Moto', plate: ['RA 001 A', 'RB 002 B'][i] }))
   }
-  return { sample: true, type: [type, ...features, 'v3'].join(), items, sales, expenses, staff }
+  return { sample: true, type: [type, ...features, 'v4'].join(), items, sales, expenses, staff }
 }
 
 export function totals(books, days) {

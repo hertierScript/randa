@@ -13,6 +13,10 @@ import { mergeItems } from '../portal/importFile'
 import { amountText, round } from '../portal/units'
 import PayFields from '../portal/PayFields'
 import Staff from '../portal/Staff'
+import StaffFields from '../portal/StaffFields'
+import Payroll from '../portal/Payroll'
+import SalaryFields from '../portal/SalaryFields'
+import { netPay } from '../portal/pay'
 import Tables from '../portal/Tables'
 import Modal from '../portal/Modal'
 import Overview from '../portal/Overview'
@@ -130,7 +134,7 @@ function Dashboard() {
   const features = toolsOf(type)
   const has = (key) => features.includes(key)
   const [books, setBooks] = useState(() =>
-    profile.books && !(profile.books.sample && profile.books.type !== [type, ...features, 'v3'].join())
+    profile.books && !(profile.books.sample && profile.books.type !== [type, ...features, 'v4'].join())
       ? profile.books
       : sampleBooks(type, !goods, features),
   )
@@ -181,6 +185,40 @@ function Dashboard() {
     if (window.confirm(t('Urashaka gusiba?'))) change((now) => ({ [key]: now[key].filter((r) => r.id !== row.id) }), 'Byasibwe')
   }
 
+  const saveStaff = (values) => {
+    const old = modal.person
+    const person = { id: old?.id ?? newId(), name: values.name.trim(), phone: values.phone.trim(), role: values.role.trim(), payType: values.payType, salary: Number(values.salary), payBy: values.payBy }
+    // Sales are matched to workers by name, so two workers cannot share one.
+    if ((books.staff ?? []).some((s) => s.id !== person.id && s.name.toLowerCase() === person.name.toLowerCase())) {
+      window.alert(t('Hari undi mukozi ufite aya mazina.'))
+      return
+    }
+    change((now) => ({
+      staff: old ? now.staff.map((s) => (s.id === old.id ? person : s)) : [...(now.staff ?? []), person],
+      sales: old ? now.sales.map((s) => (s.cashier === old.name ? { ...s, cashier: person.name } : s)) : now.sales,
+    }), 'Byabitswe')
+  }
+
+  // A salary is also an expense, so it counts in profit and loss.
+  const paySalary = (values) => {
+    const { person, month } = modal
+    const days = person.payType === 'day' ? Number(values.days) : undefined
+    const payment = { id: newId(), staffId: person.id, name: person.name, month, date: day(), method: values.method, days, bonus: Number(values.bonus || 0), deduction: Number(values.deduction || 0), net: netPay({ ...values, days: days ?? 1 }) }
+    change((now) => ({
+      payroll: [...(now.payroll ?? []), payment],
+      expenses: [...now.expenses, { id: newId(), date: day(), name: `${t('Umushahara')} · ${person.name}`, amount: payment.net, payId: payment.id }],
+    }), 'Byabitswe')
+  }
+
+  // Removing either the payment or its expense removes both.
+  const removePayment = (payId) => {
+    if (!window.confirm(t('Urashaka gusiba?'))) return
+    change((now) => ({
+      payroll: (now.payroll ?? []).filter((p) => p.id !== payId),
+      expenses: now.expenses.filter((e) => e.payId !== payId),
+    }), 'Byasibwe')
+  }
+
   const saveItem = (values, form) => {
     const item = {
       id: modal.item?.id ?? newId(),
@@ -200,9 +238,14 @@ function Dashboard() {
   }
 
   // A business's own list replaces the example data rather than mixing with it.
+  const ownWork = (now) => ({
+    staff: (now.staff ?? []).filter((s) => !s.sample),
+    payroll: now.payroll ?? [],
+    expenses: now.expenses.filter((e) => e.payId),
+  })
   const importItems = () => {
     change((now) => {
-      const base = now.sample ? { sample: false, items: [], sales: [], expenses: [], staff: [], orders: {} } : now
+      const base = now.sample ? { sample: false, type: now.type, items: [], sales: [], orders: {}, ...ownWork(now) } : now
       const rows = goods ? imported.rows : imported.rows.map((r) => ({ name: r.name, price: r.price, ...(r.cost !== undefined && { cost: r.cost }) }))
       return { ...base, items: mergeItems(base.items, rows, nameOf, newId) }
     }, 'Byabitswe')
@@ -251,7 +294,7 @@ function Dashboard() {
 
   const startFresh = () => {
     if (window.confirm(t("Urashaka gusiba ingero zose ugatangira ibyawe?"))) {
-      setBooks({ sample: false, type: [type, ...features, 'v3'].join(), items: [], sales: [], expenses: [], staff: [] })
+      setBooks((now) => ({ sample: false, type: now.type, items: [], sales: [], ...ownWork(now) }))
       setView('stock')
     }
   }
@@ -261,7 +304,7 @@ function Dashboard() {
     ...(has('tables') ? [['tables', 'table', 'Ameza']] : []),
     ['sales', 'cart', 'Igurisha'],
     ['stock', 'box', goods ? 'Ububiko' : 'Serivisi'],
-    ...(has('staff') ? [['staff', 'user', 'Abakozi']] : []),
+    ...(has('staff') ? [['staff', 'user', 'Abakozi'], ['payroll', 'wallet', 'Imishahara']] : []),
   ]
   const title = tabs.find(([key]) => key === view)[2]
   const business = profile.business || 'Randa'
@@ -299,7 +342,7 @@ function Dashboard() {
 
         <main className="p-main">
           <div className="p-tools">
-            {view !== 'stock' && view !== 'tables' && (
+            {!['stock', 'tables', 'payroll'].includes(view) && (
               <div className="p-periods" role="group" aria-label={t('Igihe')}>
                 {periods.map(([n, label]) => <button type="button" key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{t(label)}</button>)}
               </div>
@@ -309,11 +352,12 @@ function Dashboard() {
             )}
           </div>
 
-          {view === 'overview' && <Overview books={books} days={days} goods={goods} has={has} onPaid={paid} onStock={() => setView('stock')} onExpense={() => setModal({ kind: 'expense' })} onRemoveExpense={(e) => remove('expenses', e)} />}
+          {view === 'overview' && <Overview books={books} days={days} goods={goods} has={has} onPaid={paid} onStock={() => setView('stock')} onExpense={() => setModal({ kind: 'expense' })} onRemoveExpense={(e) => (e.payId ? removePayment(e.payId) : remove('expenses', e))} />}
           {view === 'sales' && <Sales books={books} days={days} onSale={() => setModal({ kind: 'sale' })} onRemove={removeSale} />}
           {view === 'stock' && <Stock books={books} goods={goods} expiry={has('expiry')} onAdd={newItem} onEdit={(item) => setModal({ kind: 'item', item })} onRemove={(item) => remove('items', item)} />}
           {view === 'tables' && <Tables books={books} nameOf={nameOf} onAdd={order} onDrop={dropLine} onCount={(n) => setBooks((now) => ({ ...now, tableCount: n }))} onPay={(table) => setModal({ kind: 'pay', table })} />}
-          {view === 'staff' && <Staff books={books} days={days} onAdd={(name) => change((now) => ({ staff: [...(now.staff ?? []), { id: newId(), name }] }), 'Byabitswe')} onRemove={(p) => remove('staff', p)} />}
+          {view === 'staff' && <Staff books={books} days={days} onAdd={() => setModal({ kind: 'staff' })} onEdit={(person) => setModal({ kind: 'staff', person })} onRemove={(p) => remove('staff', p)} />}
+          {view === 'payroll' && <Payroll books={books} onPay={(person, month) => setModal({ kind: 'salary', person, month })} onUndo={(p) => removePayment(p.id)} onStaff={() => setView('staff')} />}
         </main>
       </div>
 
@@ -350,6 +394,16 @@ function Dashboard() {
               {has('expiry') && <Input label="Itariki izarangiriraho" name="expires" type="date" required={false} min={modal.item ? undefined : ahead(0)} defaultValue={modal.item?.expires ?? ''} />}
             </>
           )}
+        </Modal>
+      )}
+      {modal?.kind === 'staff' && (
+        <Modal title={modal.person ? 'Hindura' : 'Umukozi mushya'} submit="Bika" onSubmit={saveStaff} onClose={() => setModal(null)}>
+          <StaffFields person={modal.person} />
+        </Modal>
+      )}
+      {modal?.kind === 'salary' && (
+        <Modal title="Ishyura umushahara" submit="Ishyura" onSubmit={paySalary} onClose={() => setModal(null)}>
+          <SalaryFields person={modal.person} />
         </Modal>
       )}
       {modal?.kind === 'expense' && (

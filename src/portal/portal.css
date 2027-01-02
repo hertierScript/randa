@@ -214,3 +214,6 @@
 .p-link { justify-self: center; padding: 0; border: 0; background: none; color: var(--p-blue); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .portal .p-warning { color: var(--p-warn); font-size: 14px; }
 .p-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.p-month { max-width: 220px; }
+.p-empty .p-link { margin-left: 6px; }
+@media (max-width: 360px) { .p-side nav button { font-size: 9px; letter-spacing: -0.02em; overflow-wrap: normal; } }
