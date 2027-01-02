@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLanguage } from '../i18n/context'
+import Combo from './Combo'
 import PhoneField from './PhoneField'
 
 // How a sale was paid, who sold it and, for credit, the customer's phone.
@@ -7,6 +8,7 @@ import PhoneField from './PhoneField'
 function PayFields({ has, staff, askPhone = true }) {
   const { t } = useLanguage()
   const [method, setMethod] = useState('MoMo')
+  const [cashier, setCashier] = useState(null)
   const methods = ['MoMo', 'Cash', 'Card', ...(has('credit') ? ['Ideni'] : [])]
   return (
     <>
@@ -18,10 +20,16 @@ function PayFields({ has, staff, askPhone = true }) {
       </fieldset>
       {method === 'Ideni' && askPhone && <PhoneField />}
       {has('staff') && staff.length > 0 && (
-        <label className="field">
-          <span>{t('Ugurishije')}</span>
-          <select name="cashier" required defaultValue=""><option value="" disabled>{t('Hitamo umukozi')}</option>{staff.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}</select>
-        </label>
+        <Combo
+          label={t('Ugurishije')}
+          name="cashier"
+          options={staff.map((p) => ({ value: p.name, text: p.name, note: p.role, badge: p.name.slice(0, 1).toUpperCase() }))}
+          value={cashier}
+          onPick={setCashier}
+          placeholder={t('Hitamo umukozi')}
+          missing={t('Hitamo umukozi')}
+          typing={staff.length > 6}
+        />
       )}
     </>
   )

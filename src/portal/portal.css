@@ -229,7 +229,7 @@
 .p-combo { position: relative; }
 .p-modal .p-picker .p-combo input { padding-right: 40px; text-overflow: ellipsis; }
 .p-combo .icon { position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--p-muted); pointer-events: none; }
-.p-options { border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-card); box-shadow: 0 14px 32px rgb(0 0 0 / 0.16); overflow: hidden; font-weight: 400; }
+.p-options { border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-card); box-shadow: 0 14px 32px rgb(0 0 0 / 0.16); overflow: hidden; font-weight: 400; scroll-margin-bottom: 64px; }
 .p-options ul { max-height: min(264px, 38svh); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 4px; list-style: none; }
 .p-options ul:empty { display: none; }
 .p-options li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 7px; cursor: pointer; }
@@ -241,4 +241,5 @@
 .p-options li[aria-disabled='true'] { opacity: 0.5; cursor: default; }
 .p-options p { margin: 0; padding: 10px 14px; color: var(--p-muted); font-size: 13px; }
 .p-modal .field input::placeholder { color: var(--p-muted); opacity: 0.8; }
-.p-modal .field select:invalid { color: var(--p-muted); }
+.p-options li span { flex: 1; }
+.p-options li i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--p-blue); color: #fff; font-style: normal; font-weight: 700; font-size: 14px; }
