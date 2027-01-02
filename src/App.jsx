@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header'
+import Loader from './components/Loader'
 import { useMotion } from './components/useMotion'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -22,15 +23,29 @@ const useHash = () => {
 
 function App() {
   const hash = useHash()
-  useMotion(hash.startsWith('#/') ? hash : 'home')
+  const page = hash.startsWith('#/') ? hash : 'home'
+  // Show the spinner briefly when moving to another page.
+  const [shown, setShown] = useState(page)
+  const loading = page !== shown
+  useEffect(() => {
+    if (!loading) return
+    const timer = setTimeout(() => setShown(page), 600)
+    return () => clearTimeout(timer)
+  }, [page, loading])
+  useMotion(loading ? 'loading' : page)
 
   useEffect(() => {
+    if (loading) return
     const id = hash.startsWith('#/') ? '' : hash.slice(1)
     const target = id && document.getElementById(id)
     if (target) target.scrollIntoView()
     else window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [hash])
+  }, [hash, loading])
 
+  if (loading) {
+    const portal = page === '#/dashboard' || page === '#/connect'
+    return <Loader full label={portal ? 'Turategura imbonerahamwe yawe…' : undefined} />
+  }
   if (hash === '#/setup') return <Setup />
   if (hash === '#/dashboard') return <Dashboard />
   if (hash === '#/connect') return <Connect />

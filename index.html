@@ -24,9 +24,22 @@
         } catch (error) {}
       })()
     </script>
+    <style>
+      .boot { position: fixed; inset: 0; display: grid; place-items: center; }
+      .boot i, .boot img { grid-area: 1 / 1; }
+      .boot i { width: 96px; height: 96px; border-radius: 50%; box-sizing: border-box; border: 4px solid transparent; border-top-color: #7b3fd4; border-right-color: #4aa8e8; animation: boot 1s linear infinite; }
+      .boot img { width: 56px; height: 56px; }
+      :root[data-theme='dark'] { background: #0b0e14; }
+      @keyframes boot { to { rotate: 1turn; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Randa">
+        <i></i>
+        <img src="/favicon.png" alt="" />
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -8,6 +8,8 @@ import { ahead, day, freeStock, money, newId, sampleBooks } from '../portal/book
 import { businessTypes, toolsOf } from '../portal/businessTypes'
 import PhoneField from '../portal/PhoneField'
 import ItemFields from '../portal/ItemFields'
+import ImportFields from '../portal/ImportFields'
+import { mergeItems } from '../portal/importFile'
 import { amountText, round } from '../portal/units'
 import PayFields from '../portal/PayFields'
 import Staff from '../portal/Staff'
@@ -136,6 +138,8 @@ function Dashboard() {
   const [days, setDays] = useState(7)
   const [modal, setModal] = useState(null)
   const [toast, setToast] = useState('')
+  const [source, setSource] = useState('one') // new product: typed in, or from a file
+  const [imported, setImported] = useState(null)
 
   useEffect(() => {
     save({ ...load(), books })
@@ -193,6 +197,21 @@ function Dashboard() {
     change((now) => ({
       items: modal.item ? now.items.map((i) => (i.id === item.id ? item : i)) : [...now.items, item],
     }), 'Byabitswe')
+  }
+
+  // A business's own list replaces the example data rather than mixing with it.
+  const importItems = () => {
+    change((now) => {
+      const base = now.sample ? { sample: false, items: [], sales: [], expenses: [], staff: [], orders: {} } : now
+      const rows = goods ? imported.rows : imported.rows.map((r) => ({ name: r.name, price: r.price, ...(r.cost !== undefined && { cost: r.cost }) }))
+      return { ...base, items: mergeItems(base.items, rows, nameOf, newId) }
+    }, 'Byabitswe')
+    setView('stock')
+  }
+  const newItem = () => {
+    setSource('one')
+    setImported(null)
+    setModal({ kind: 'item' })
   }
 
   const addExpense = ({ name, amount: value }) =>
@@ -292,7 +311,7 @@ function Dashboard() {
 
           {view === 'overview' && <Overview books={books} days={days} goods={goods} has={has} onPaid={paid} onStock={() => setView('stock')} onExpense={() => setModal({ kind: 'expense' })} onRemoveExpense={(e) => remove('expenses', e)} />}
           {view === 'sales' && <Sales books={books} days={days} onSale={() => setModal({ kind: 'sale' })} onRemove={removeSale} />}
-          {view === 'stock' && <Stock books={books} goods={goods} expiry={has('expiry')} onAdd={() => setModal({ kind: 'item' })} onEdit={(item) => setModal({ kind: 'item', item })} onRemove={(item) => remove('items', item)} />}
+          {view === 'stock' && <Stock books={books} goods={goods} expiry={has('expiry')} onAdd={newItem} onEdit={(item) => setModal({ kind: 'item', item })} onRemove={(item) => remove('items', item)} />}
           {view === 'tables' && <Tables books={books} nameOf={nameOf} onAdd={order} onDrop={dropLine} onCount={(n) => setBooks((now) => ({ ...now, tableCount: n }))} onPay={(table) => setModal({ kind: 'pay', table })} />}
           {view === 'staff' && <Staff books={books} days={days} onAdd={(name) => change((now) => ({ staff: [...(now.staff ?? []), { id: newId(), name }] }), 'Byabitswe')} onRemove={(p) => remove('staff', p)} />}
         </main>
@@ -309,10 +328,28 @@ function Dashboard() {
         </Modal>
       )}
       {modal?.kind === 'item' && (
-        <Modal title={modal.item ? 'Hindura' : goods ? 'Igicuruzwa gishya' : 'Serivisi nshya'} submit="Bika" onSubmit={saveItem} onClose={() => setModal(null)}>
-          <Input label="Izina" name="name" pattern=".*\S.*" defaultValue={modal.item ? nameOf(modal.item) : ''} />
-          <ItemFields item={modal.item} goods={goods} />
-          {has('expiry') && <Input label="Itariki izarangiriraho" name="expires" type="date" required={false} min={modal.item ? undefined : ahead(0)} defaultValue={modal.item?.expires ?? ''} />}
+        <Modal
+          title={modal.item ? 'Hindura' : goods ? 'Igicuruzwa gishya' : 'Serivisi nshya'}
+          submit={source === 'one' ? 'Bika' : imported?.rows?.length ? 'Injiza' : null}
+          onSubmit={source === 'one' ? saveItem : importItems}
+          onClose={() => setModal(null)}
+        >
+          {!modal.item && (
+            <div className="p-switch" role="group">
+              {[['one', 'Andika kimwe'], ['file', 'Shyiramo dosiye']].map(([key, label]) => (
+                <button type="button" key={key} aria-pressed={source === key} onClick={() => setSource(key)}>{t(label)}</button>
+              ))}
+            </div>
+          )}
+          {source === 'file' ? (
+            <ImportFields result={imported} onResult={setImported} sample={books.sample} goods={goods} names={new Set(books.items.map((i) => nameOf(i).toLowerCase()))} />
+          ) : (
+            <>
+              <Input label="Izina" name="name" pattern=".*\S.*" defaultValue={modal.item ? nameOf(modal.item) : ''} />
+              <ItemFields item={modal.item} goods={goods} />
+              {has('expiry') && <Input label="Itariki izarangiriraho" name="expires" type="date" required={false} min={modal.item ? undefined : ahead(0)} defaultValue={modal.item?.expires ?? ''} />}
+            </>
+          )}
         </Modal>
       )}
       {modal?.kind === 'expense' && (

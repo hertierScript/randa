@@ -202,3 +202,15 @@
 .p-packs small { display: block; font-weight: 400; color: var(--p-muted); }
 .p-pack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .p-pack input { min-width: 0; padding: 10px 12px; border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); color: var(--p-text); font: inherit; font-size: 16px; }
+.p-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: var(--p-bg); }
+.p-switch button { padding: 8px; border: 0; border-radius: 7px; background: none; color: var(--p-muted); font: inherit; font-weight: 600; cursor: pointer; }
+.p-switch [aria-pressed='true'] { background: var(--p-card); color: var(--p-text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.15); }
+.p-import { display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.p-drop { display: grid; justify-items: center; gap: 6px; padding: 24px 14px; border: 2px dashed var(--p-line); border-radius: 12px; text-align: center; cursor: pointer; }
+.p-drop:hover, .p-drop:focus-within { border-color: var(--p-blue); }
+.p-drop .icon { width: 30px; height: 30px; color: var(--p-blue); }
+.p-drop small { color: var(--p-muted); }
+.p-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.p-link { justify-self: center; padding: 0; border: 0; background: none; color: var(--p-blue); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.portal .p-warning { color: var(--p-warn); font-size: 14px; }
+.p-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

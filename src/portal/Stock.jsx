@@ -22,7 +22,7 @@ function Stock({ books, goods, expiry, onAdd, onEdit, onRemove }) {
             <tr><th>{t('Izina')}</th><th>{t('Ikiguzi')}</th><th>{t('Igiciro')}</th><th>{t('Ibisigaye')}</th>{expiry && <th>{t('Irangira')}</th>}<th /></tr>
           </thead>
           <tbody>
-            {items.map((i) => (
+            {items.slice(0, 100).map((i) => (
               <tr key={i.id}>
                 <td className="p-name">{nameOf(i)}{i.packs?.length > 0 && <small>{i.packs.map((p) => `${amountText(p.size, i.unit)}: ${money(p.price)}`).join(' · ')}</small>}</td>
                 <td data-label={t('Ikiguzi')}>{money(i.cost)}</td>
@@ -40,6 +40,7 @@ function Stock({ books, goods, expiry, onAdd, onEdit, onRemove }) {
       ) : (
         <p className="p-empty">{t('Nta kintu kirimo.')}</p>
       )}
+      {items.length > 100 && <p className="muted">{t('Herekanwa 100 bya mbere. Shakisha kugira ngo ubone ibindi.')}</p>}
     </section>
   )
 }

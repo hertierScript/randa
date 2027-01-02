@@ -13,6 +13,7 @@ const paths = {
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5',
   table: 'M3 8h18M5 8v12M19 8v12M5 14h14',
   bike: 'M8 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM22 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM5 17l4-7h6l4 7M9 10l4 7h3M14 7h3l1 3',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
   home: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
   cart: 'M3 4h3l2 11h10l2-8H7M10 20h.01M17 20h.01',
   box: 'M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10',
